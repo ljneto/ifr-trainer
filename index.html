@@ -41,6 +41,7 @@ header h1{font-size:clamp(24px,3.6vw,38px);font-weight:700}
 .brand{display:flex;align-items:center;gap:14px}
 .brand img{height:clamp(44px,6vw,62px);width:auto;flex:none}
 header p{margin:2px 0 14px;color:var(--mut)}
+@media(max-width:640px){header .brand img{height:34px}header h1{font-size:17px}header p{display:none}header .brand{padding-top:4px}nav a{padding:9px 10px;font-size:15px}.view{padding-block:10px 24px!important}}
 nav{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:var(--mut);text-decoration:none;padding:12px 14px;border-bottom:3px solid transparent;font-weight:600}
 nav a.on{color:var(--ink);border-color:var(--acc)}
@@ -71,7 +72,9 @@ nav a.on{color:var(--ink);border-color:var(--acc)}
 .toast{background:rgba(14,20,26,.94);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .toast.ok{border-color:var(--acc)}.toast.no{border-color:var(--bad)}.toast.info{border-color:var(--sky)}
 .aspen{display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"kl adi hsi kr";align-items:center;background:linear-gradient(#36393d,#1d1f22);border:1px solid #474b50;border-radius:22px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35)}
-@media(max-width:640px){.aspen{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"adi hsi" "kl kr";padding:10px;gap:10px}}
+@media(max-width:640px){.aspen{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"hsi hsi hsi" "kl adi kr";padding:8px;gap:8px;border-radius:16px}#sADI{max-width:150px;justify-self:center;width:100%}.aspen .kw span{display:none}
+.fgrid{gap:10px}.g-pan{display:contents}.g-clr{order:1}.aspen{order:2}.g-map{order:3}.cps{order:4;margin-top:0}#result{order:4;margin-top:0}.ctl{order:5;margin-top:0}.g-pan>.keys{order:6}
+.clr{padding:10px 12px;margin-bottom:6px}.clr h2{font-size:19px;margin:4px 0}.clr #clrSub{display:none}.chips{margin-bottom:0;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips span{flex:none}.chips span{padding:2px 9px;font-size:12px}.chips b{font-size:13px;margin-left:4px}}
 .scr{background:#000;border-radius:10px;padding:3px;box-shadow:inset 0 0 0 2px #0a0a0a,0 0 0 1px #4a4e53}
 .scr canvas{width:100%;aspect-ratio:1;display:block;border-radius:7px}
 #sADI{grid-area:adi}#sHSI{grid-area:hsi}.kw.l{grid-area:kl}.kw.r{grid-area:kr}
@@ -146,6 +149,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 @media(min-width:860px){.holdgrid,.qgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 .board{background:#0f1922;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .board canvas{width:100%;aspect-ratio:1;display:block}
+#hHead{margin-bottom:14px}#hHead h2{font-size:clamp(20px,2.6vw,30px);margin:4px 0 0}
+@media(max-width:640px){#hHead{margin-bottom:10px}#hHead h2{font-size:19px}.holdgrid{gap:12px}.sub{margin-bottom:10px}.hpan>.keys{display:none}.aspen.mini .knob{width:58px;height:58px}.ans{grid-template-columns:repeat(3,minmax(0,1fr))!important}.ans button{font-size:16px!important;padding:0 4px}}
 .side h2{font-size:clamp(24px,3vw,32px);margin:6px 0 16px}
 .ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .ans button{min-height:54px;font-weight:600;font-size:17px}
@@ -172,6 +177,7 @@ th{color:var(--mut);font-weight:500;font-size:14px}
 </style>
 <section id="v-espera" class="view band" hidden><div class="wrap">
   <div class="sub seg" id="hMode"><button data-m="treino" class="on">Treino</button><button data-m="explorar">Explorar setores</button></div>
+  <div id="hHead"><p class="lbl">Qual a entrada na espera?</p><h2 id="hq">—</h2></div>
   <div class="holdgrid">
     <div class="hpan">
         <div class="aspen mini">
@@ -183,8 +189,6 @@ th{color:var(--mut);font-weight:500;font-size:14px}
     </div>
     <div class="side">
       <div id="holdTrain">
-        <p class="lbl">Qual a entrada na espera?</p>
-        <h2 id="hq">—</h2>
         <div class="ans" id="hAns"><button data-e="direta">Direta</button><button data-e="paralela">Paralela</button><button data-e="deslocada">Deslocada</button></div>
         <div class="fb" id="hfb"></div>
         <div class="row"><button class="pri" id="hNext">Próxima</button><span class="score" id="hScore"></span></div>
@@ -453,7 +457,7 @@ function newMission(){
     const B0=n360(pickHdg(I,right)+180+ri(-4,4)),d0=rnd(6,9);S.x=d0*Math.sin(rad(B0));S.y=d0*Math.cos(rad(B0));S.hdg=S.bug=n360(Math.round(B0+180));
     S.mis={kind,I,right,s,ph:'app',np:0,arm:true,minD:1e9,est:false,estT:0,eSum:0,eT:0,cps:CPL.hold.map(([k,l])=>({k,l,ok:null,det:''}))};
     const side=CARD[Math.round(b/45)%8],dir=dirName(s);
-    $('#clrTxt').textContent=ndb?`Espera a ${side} do NDB ${S.stn.id}, QDM de aproximação ${f3(I)}, curvas pela ${dir} (${orbName(right)}).`:`Espera a ${side} do VOR ${S.stn.id}, radial ${f3(b)}, curvas pela ${dir} (${orbName(right)}).`;
+    $('#clrTxt').textContent=`Espera no ${S.stn.type} ${S.stn.id}: curso de aproximação ${f3(I)}°, afastamento ${f3(b)}°, curvas pela ${dir} (${orbName(right)}).`;
     $('#clrSub').textContent='Voe direto ao fixo, faça a entrada correta e complete uma volta no padrão (pernas de 1 min). Avaliado no final.';
   }else{
     S.stn={type:'VOR',id:'TRN'};const Cc=ri(0,71)*5,to=kind==='to';let R0,d0;
@@ -778,10 +782,10 @@ function drawHoldHSI(){const q=holdQ();if(!q)return;HS.hdg=q.hdg;const [u,v]=[Ma
 knob($('#hkCrs'),d=>{HS.crs=n360(Math.round(HS.crs)+d);drawHoldHSI()},()=>{const q=holdQ();if(q){HS.crs=q.inb;drawHoldHSI()}});
 knob($('#hkHdg'),d=>{HS.bug=n360(Math.round(HS.bug)+d);drawHoldHSI()},()=>{HS.bug=HS.hdg;drawHoldHSI()});
 function newHold(){
-  const right=orbRight(H.orb),inb=ri(0,71)*5,hdg=pickHdg(inb,right),byR=Math.random()<0.5;
-  H.q={inb,right,hdg,byR};H.done=false;syncHS();
+  const right=orbRight(H.orb),inb=ri(0,71)*5,hdg=pickHdg(inb,right);
+  H.q={inb,right,hdg};H.done=false;syncHS();
   const dir=right?'direita':'esquerda';
-  $('#hq').textContent=byR?`Espera na radial ${f3(inb+180)} do TRN, curvas pela ${dir} (${orbName(right)}). Proa atual ${f3(hdg)}°.`:`Espera no TRN, curso de aproximação ${f3(inb)}°, curvas pela ${dir} (${orbName(right)}). Proa atual ${f3(hdg)}°.`;
+  $('#hq').textContent=`Espera no TRN: curso de aproximação ${f3(inb)}°, afastamento ${f3(inb+180)}°, curvas pela ${dir} (${orbName(right)}). Proa atual ${f3(hdg)}°.`;
   $('#hfb').innerHTML='';$$('#hAns button').forEach(b=>{b.className='';b.disabled=false});drawHold();
 }
 function why(q){
@@ -797,7 +801,7 @@ function answerHold(e,btn){
   DB.hold.n++;if(ok)DB.hold.ok++;const b=DB.hold.by[r.e];b[1]++;if(ok)b[0]++;save();
   H.run=ok?H.run+1:0;
   $$('#hAns button').forEach(z=>{z.disabled=true;if(r.ok.has(z.dataset.e))z.className='ok'});if(!ok)btn.className='no';
-  const pre=q.byR?`Radial ${f3(q.inb+180)} → curso de aproximação ${f3(q.inb)}°. `:'';
+  const pre='';
   $('#hfb').innerHTML=`<b class="${ok?'g':'r'}">${ok?'Correto':'Era '+EN[r.e].toLowerCase()}.</b> ${pre}${txt}`;
   $('#hScore').textContent=`Sequência ${H.run} · ${DB.hold.ok}/${DB.hold.n} acertos no total`;
   drawHold();
@@ -805,7 +809,7 @@ function answerHold(e,btn){
 $$('#hAns button').forEach(b=>b.onclick=()=>answerHold(b.dataset.e,b));
 $('#hNext').onclick=newHold;
 $$('#hOrb button').forEach(b=>b.onclick=()=>{H.orb=b.dataset.o;$$('#hOrb button').forEach(z=>z.classList.toggle('on',z===b));newHold()});$('#hSec').onchange=drawHold;$('#hBlind').onchange=drawHold;
-$$('#hMode button').forEach(b=>b.onclick=()=>{H.mode=b.dataset.m;$$('#hMode button').forEach(z=>z.classList.toggle('on',z===b));$('#holdTrain').hidden=H.mode!=='treino';$('#holdExplore').hidden=H.mode==='treino';if(H.mode!=='treino')explore();else syncHS();drawHold()});
+$$('#hMode button').forEach(b=>b.onclick=()=>{H.mode=b.dataset.m;$$('#hMode button').forEach(z=>z.classList.toggle('on',z===b));$('#holdTrain').hidden=$('#hHead').hidden=H.mode!=='treino';$('#holdExplore').hidden=H.mode==='treino';if(H.mode!=='treino')explore();else syncHS();drawHold()});
 function explore(){
   H.ex.inb=+$('#exInb').value;H.ex.hdg=+$('#exHdg').value;$('#exInbV').textContent=f3(H.ex.inb);$('#exHdgV').textContent=f3(H.ex.hdg);
   syncHS();const {r,txt}=why(H.ex);$('#exOut').textContent=EN[r.e];$('#exOut').style.color=EC[r.e];$('#exWhy').textContent=txt;drawHold();

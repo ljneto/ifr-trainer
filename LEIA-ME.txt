@@ -18,4 +18,4 @@ No celular de cada aluno:
 Depois de aberto uma vez com internet, o app funciona sem internet.
 
 O histórico de cada aluno fica salvo só no aparelho dele.
-Para atualizar: substitua o index.html e, no sw.js, troque 'ifr-trainer-v6' por 'ifr-trainer-v7'.
+Para atualizar: substitua o index.html e, no sw.js, troque 'ifr-trainer-v7' por 'ifr-trainer-v8'.
