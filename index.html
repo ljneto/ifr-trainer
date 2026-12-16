@@ -73,7 +73,7 @@ nav a.on{color:var(--ink);border-color:var(--acc)}
 .toast.ok{border-color:var(--acc)}.toast.no{border-color:var(--bad)}.toast.info{border-color:var(--sky)}
 .aspen{display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"kl adi hsi kr";align-items:center;background:linear-gradient(#36393d,#1d1f22);border:1px solid #474b50;border-radius:22px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35)}
 @media(max-width:640px){.aspen{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"hsi hsi hsi" "kl adi kr";padding:8px;gap:8px;border-radius:16px}#sADI{max-width:150px;justify-self:center;width:100%}.aspen .kw span{display:none}
-.fgrid{gap:10px}.g-pan{display:contents}.g-clr{order:1}.aspen{order:2}.g-map{order:3}.cps{order:4;margin-top:0}#result{order:4;margin-top:0}.spd{order:2;margin-top:0;padding:6px 10px;gap:10px}.ctl{order:5;margin-top:0}.g-pan>.keys{order:6}
+.fgrid{gap:10px}.g-pan{display:contents}.g-clr{order:1}.aspen{order:2}.g-map{order:3}.cps{order:4;margin-top:0}#result{order:4;margin-top:0}.spd{order:2;margin-top:0;padding:6px 10px;gap:10px}.vsbar{order:2;margin-top:0;padding:8px 10px;gap:12px}.vsbar .knob{width:58px;height:58px}.vsr b{font-size:22px}.ctl{order:5;margin-top:0}.g-pan>.keys{order:6}
 .clr{padding:10px 12px;margin-bottom:6px}.clr h2{font-size:19px;margin:4px 0}.clr #clrSub{display:none}.chips{margin-bottom:0;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips span{flex:none}.chips span{padding:2px 9px;font-size:12px}.chips b{font-size:13px;margin-left:4px}}
 .scr{background:#000;border-radius:10px;padding:3px;box-shadow:inset 0 0 0 2px #0a0a0a,0 0 0 1px #4a4e53}
 .scr canvas{width:100%;aspect-ratio:1;display:block;border-radius:7px}
@@ -111,7 +111,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 .keys{color:var(--mut);font-size:13px;margin-top:10px}
 .spd{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em auto;gap:12px;align-items:center;margin-top:12px;background:var(--card);border-radius:14px;padding:8px 12px}
 .spd .lbl{margin:0}.spd b{font:600 22px "Barlow Condensed",sans-serif;text-align:right}.spd button{min-height:40px;padding:0 14px}
-.mapwrap .hint{position:absolute;left:10px;bottom:8px;margin:0;font-size:12px;color:rgba(207,230,245,.7);pointer-events:none}
+.vsbar{display:flex;gap:18px;align-items:center;margin-top:12px;background:var(--card);border-radius:14px;padding:10px 14px}.vsbar[hidden]{display:none}
+.vsbar .knob{width:66px;height:66px}.vsr p{margin:0}.vsr b{font:600 26px "Barlow Condensed",sans-serif;display:block;line-height:1.1}
+.mapwrap .hint{position:absolute;right:10px;bottom:8px;text-align:right;margin:0;font-size:12px;color:rgba(207,230,245,.7);pointer-events:none}
 </style>
 <section id="v-sim" class="view band"><div class="wrap">
   <div class="fgrid">
@@ -131,18 +133,20 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
         <div class="scr" id="sHSI"><canvas id="cHSI"></canvas><div class="skeys"><button id="bBp1">◇ VOR1</button><button id="bBp2">◇◇ ADF</button><button id="bCr" aria-label="Cronômetro">⏱ Iniciar</button></div></div>
         <div class="kw r"><b>HDG</b><div class="knob" id="kHdg" tabindex="0" role="slider" aria-label="Knob de proa (HDG)" aria-valuemin="1" aria-valuemax="360"><div class="rot"><i></i></div></div><span>2 toques: sync</span></div>
       </div>
+      <div class="vsbar" id="vsBar" hidden><div class="kw"><b>VS</b><div class="knob" id="kVs" tabindex="0" role="slider" aria-label="Knob de razão vertical (VS)" aria-valuemin="-1500" aria-valuemax="1000"><div class="rot"><i></i></div></div><span>2 toques: nível</span></div>
+        <div class="vsr"><p class="lbl">Razão vertical</p><b id="vsV">0 ft/min</b><p class="lbl" id="vsHint"></p></div><div class="vsr"><p class="lbl">Altitude</p><b id="altV">—</b><p class="lbl">DA 200 ft</p></div></div>
       <div class="spd"><span class="lbl">Velocidade</span><input type="range" id="spR" min="0" max="4" step="1" value="0" aria-label="Velocidade da simulação"><b id="spV">1×</b><button id="pause">Pausar</button></div>
       <div class="cps" id="cps"></div>
       <div id="result" hidden></div>
       <div class="ctl">
-        <div><p class="lbl">Missão</p><div class="row"><select id="misType" aria-label="Tipo de missão"><option value="hold">Espera (VOR ou NDB)</option><option value="from">Radial afastando</option><option value="to">Curso aproximando</option><option value="arc">Arco DME</option><option value="rnd">Aleatória</option></select><button class="pri" id="newMis">Nova missão</button></div>
+        <div><p class="lbl">Missão</p><div class="row"><select id="misType" aria-label="Tipo de missão"><option value="hold">Espera (VOR ou NDB)</option><option value="from">Radial afastando</option><option value="to">Curso aproximando</option><option value="arc">Arco DME</option><option value="ils">Aproximação ILS</option><option value="rnd">Aleatória</option></select><button class="pri" id="newMis">Nova missão</button></div>
           <select id="orbSel" aria-label="Tipo de órbita" style="margin-top:8px;width:100%;max-width:100%"><option value="mix">Órbitas: padrão e não padrão</option><option value="r">Só padrão (direita)</option><option value="l">Só não padrão (esquerda)</option></select></div>
         <div><p class="lbl">Vento na próxima missão</p><select id="wind" aria-label="Vento"><option value="0">Calmo</option><option value="1" selected>Fraco (5–10 kt)</option><option value="2">Moderado (12–20 kt)</option><option value="3">Forte (22–35 kt)</option></select>
           <label class="ck"><input type="checkbox" id="showWind"> Mostrar vento</label></div>
         <div><p class="lbl">TAS <b id="tasVal">110</b> kt</p><input type="range" id="tas" min="60" max="150" step="5" value="110" aria-label="TAS">
           <label class="ck"><input type="checkbox" id="mapOn" checked> Mostrar mapa</label></div>
       </div>
-      <p class="keys">Arraste em círculo sobre o knob, use a roda do mouse ou as setas (← → HDG, ↑ ↓ CRS, Shift = 10°). Espaço pausa · N nova missão · C cronômetro (inicia, para, zera).</p>
+      <p class="keys">Arraste em círculo sobre o knob, use a roda do mouse ou as setas (← → HDG, ↑ ↓ CRS, Shift = 10°). Espaço pausa · N nova missão · C cronômetro (inicia, para, zera) · W/S razão vertical no ILS.</p>
     </div>
   </div>
 </div></section>
@@ -441,20 +445,21 @@ function orbRight(v){return v==='r'?true:v==='l'?false:Math.random()<0.5}
 const orbName=r=>r?'padrão':'não padrão';
 const dc=v=>(Math.round(v*10)/10).toString().replace('.',',');
 const bankStd=tas=>deg(Math.atan(tas*0.5144*rad(3)/9.81));
-const S=window.S0={x:8,y:0,hdg:270,bug:270,crs:0,tas:110,wDir:0,wSpd:0,t:0,trail:[],lt:-9,sp:1,run:true,map:true,showWind:false,rg:10,roll:0,bp1:true,bp2:true,stn:{type:'VOR',id:'TRN'},mis:null,gs:110,cr:{on:false,t:0}};
+const S=window.S0={x:8,y:0,hdg:270,bug:270,crs:0,tas:110,wDir:0,wSpd:0,t:0,trail:[],lt:-9,sp:1,run:true,map:true,showWind:false,rg:10,roll:0,bp1:true,bp2:true,stn:{type:'VOR',id:'TRN'},mis:null,gs:110,cr:{on:false,t:0},alt:3000,vs:0,vsA:0};
 const W=[[0,0],[5,10],[12,20],[22,35]];
 const CPL={hold:[['fix1','Bloqueio do fixo'],['turn1','Curva de entrada para o lado certo'],['entry','Procedimento de entrada'],['out1','Afastamento da entrada (~1 min)'],['inb1','Interceptou a aproximação (±10°)'],['fix2','Volta ao fixo'],['turnH','Curva no fixo pelo lado da espera'],['out2','1 min de afastamento desde o través'],['inb2','Aproximação final: média ≤ 5°'],['fix3','Bloqueio final']],
+  ils:[['loc','Interceptou o localizador (±1 ponto)'],['gs','Capturou a rampa (±½ ponto)'],['locTrk','Localizador: 80% do tempo em meia escala'],['gsTrk','Rampa: 80% do tempo em ±1 ponto'],['da','Na DA: alinhado e na rampa']],
   arc:[['join','Entrou no arco no sentido certo (±0,5 NM)'],['trk','Manteve o arco: 80% do tempo em ±0,5 NM'],['end','Chegou à radial final']],
   icpt:[['int','Estabilizou no curso (≤ 2°)'],['trk','2 min de rastreio, 70% em ±2°']]};
-const PH={join:'entrando no arco',arc:'no arco',app:'voando para o fixo',ent:'entrada',in1:'interceptando a aproximação',lap:'volta no padrão',in2:'aproximação final',int:'interceptando',eval:'avaliando o rastreio'};
+const PH={iloc:'interceptando o localizador',igs:'aguardando a rampa',fin:'na rampa',join:'entrando no arco',arc:'no arco',app:'voando para o fixo',ent:'entrada',in1:'interceptando a aproximação',lap:'volta no padrão',in2:'aproximação final',int:'interceptando',eval:'avaliando o rastreio'};
 function toast(msg,k){const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=msg;const box=$('#toasts');box.append(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),3800)}
 function renderCps(){const M=S.mis;if(!M)return;$('#cps').innerHTML=`<p class="lbl">Avaliação</p><ol>${M.cps.map(c=>`<li><span class="ic ${c.ok==null?'pd':c.ok?'ok':'no'}">${c.ok==null?'•':c.ok?'✓':'✗'}</span><span>${c.l}</span><span>${c.det}</span></li>`).join('')}</ol>`}
 function setCp(k,ok,det){const c=S.mis.cps.find(c=>c.k===k);if(!c||c.ok!=null)return;c.ok=ok;c.det=det||'';renderCps()}
 
 function newMission(){
-  const typ=$('#misType').value,kind=typ==='rnd'?pick(['hold','hold','arc','from','to']):typ;
+  const typ=$('#misType').value,kind=typ==='rnd'?pick(['hold','hold','arc','ils','from','to']):typ;
   const lv=W[+$('#wind').value];S.wSpd=lv[1]?Math.round(rnd(lv[0],lv[1])):0;S.wDir=ri(0,35)*10;
-  S.t=0;S.trail=[];S.lt=-9;S.run=true;S.roll=0;S.crs=ri(0,35)*10;S.cr={on:false,t:0};
+  S.t=0;S.trail=[];S.lt=-9;S.run=true;S.roll=0;S.crs=ri(0,35)*10;S.cr={on:false,t:0};S.alt=3000;S.vs=0;S.vsA=0;
   $('#result').hidden=true;$('#toasts').innerHTML='';$('#pause').textContent='Pausar';
   if(kind==='hold'){
     const I=ri(0,71)*5,right=orbRight($('#orbSel').value),s=right?1:-1,ndb=Math.random()<0.5,b=n360(I+180);
@@ -464,6 +469,13 @@ function newMission(){
     const side=CARD[Math.round(b/45)%8],dir=dirName(s);
     $('#clrTxt').textContent=`Espera no ${S.stn.type} ${S.stn.id}: curso de aproximação ${f3(I)}°, afastamento ${f3(b)}°, curvas pela ${dir} (${orbName(right)}).`;
     $('#clrSub').textContent='Voe direto ao fixo, faça a entrada correta e complete uma volta no padrão (pernas de 1 min). Avaliado no final.';
+  }else if(kind==='ils'){
+    const rwy=ri(1,36),C=rwy*10,side=pick([1,-1]),along=rnd(9,11),lat=rnd(1.6,2.6)*side,[ux,uy]=[Math.sin(rad(C)),Math.cos(rad(C))],[rx,ry]=[Math.cos(rad(C)),-Math.sin(rad(C))];
+    S.stn={type:'ILS',id:'ITRN'};S.x=-ux*along+rx*lat;S.y=-uy*along+ry*lat;S.hdg=S.bug=n360(Math.round((C-side*rnd(30,45))/5)*5);S.alt=2000;
+    const rwyS=String(rwy).padStart(2,'0');
+    S.mis={kind:'ils',C,rwyS,ph:'iloc',locC:false,gsC:false,locT:0,locIn:0,gsT:0,gsIn:0,om:false,cps:CPL.ils.map(([k,l])=>({k,l,ok:null,det:''}))};
+    $('#clrTxt').textContent=`ILS pista ${rwyS}: localizador ${f3(C)}°, mantenha 2.000 ft até interceptar a rampa e desça até a DA de 200 ft.`;
+    $('#clrSub').textContent=`Coloque o CRS em ${f3(C)}°, intercepte o localizador e mantenha 2.000 ft. Quando o losango da rampa chegar ao centro, desça no knob VS com cerca de GS × 5 ft/min.`;
   }else if(kind==='arc'){
     S.stn={type:'VOR',id:'TRN'};const D=ri(7,15),s=pick([1,-1]),R1=ri(0,71)*5,span=ri(6,12)*10,R2=n360(R1+s*span),out=Math.random()<0.5;
     const d0=out?Math.max(2,D-rnd(1.5,2.5)):D+rnd(1.5,2.5);S.x=d0*Math.sin(rad(R1));S.y=d0*Math.cos(rad(R1));S.hdg=S.bug=n360(out?R1:R1+180);
@@ -486,9 +498,10 @@ function step(dt){
   const vx=S.tas*Math.sin(rad(S.hdg))+S.wSpd*Math.sin(rad(S.wDir+180)),vy=S.tas*Math.cos(rad(S.hdg))+S.wSpd*Math.cos(rad(S.wDir+180));
   S.x+=vx*dt/3600;S.y+=vy*dt/3600;S.gs=Math.hypot(vx,vy);
   const M=S.mis;
-  if(M&&!M.done){if(M.kind==='hold'){turns(M,dh,h0);holdStep(M,dt)}else if(M.kind==='arc')arcStep(M,dt);else icptStep(M,dt)}
+  if(M&&!M.done){if(M.kind==='hold'){turns(M,dh,h0);holdStep(M,dt)}else if(M.kind==='arc')arcStep(M,dt);else if(M.kind==='ils')ilsStep(M,dt);else icptStep(M,dt)}
+  S.vsA+=clamp(S.vs-S.vsA,-400*dt,400*dt);S.alt=Math.max(0,S.alt+S.vsA*dt/60);
   S.t+=dt;if(S.cr.on)S.cr.t+=dt;
-  if(S.t-S.lt>=2){S.trail.push([S.x,S.y]);S.lt=S.t;if(S.trail.length>1200)S.trail.shift()}
+  if(S.t-S.lt>=2){S.trail.push([S.x,S.y,S.alt]);S.lt=S.t;if(S.trail.length>1200)S.trail.shift()}
 }
 function turns(M,dh,h0){
   // uma curva = mais de 4,5° de variação de proa em 3 s; pequenas correções não contam
@@ -556,6 +569,33 @@ function entryDone(M,t){
   const dur=t.start-(fl==='direta'?L.start:M.t0);setCp('out1',dur>=45&&dur<=80,mmss(dur));
   M.ph='in1';M.est=false;M.estT=0;M.eSum=0;M.eT=0;
 }
+// ILS: pista na origem, curso de aproximação M.C; antena do localizador 1 NM além da cabeceira
+function ilsNav(M){
+  const C=M.C,ux=Math.sin(rad(C)),uy=Math.cos(rad(C)),along=-(S.x*ux+S.y*uy),dist=Math.hypot(S.x,S.y);
+  const Rb=n360(deg(Math.atan2(S.x-ux,S.y-uy))),eps=n180(Rb-C-180);
+  const flag=(along<-0.9||Math.abs(eps)>35||dist>25)?'OFF':'TO';
+  const gsOk=along>-0.15&&along<12&&Math.abs(eps)<10,ang=deg(Math.atan2(S.alt,Math.max(1,along*6076+955)));
+  return {dist,along,R:n360(deg(Math.atan2(S.x,S.y))),qdm:n360(deg(Math.atan2(-S.x,-S.y))),dev:eps*4,dots:eps/1.25,flag,ils:true,gsOk,gs:(ang-3)/0.35};
+}
+function ilsStep(M,dt){
+  const n=ilsNav(M);
+  if(!M.om&&n.along<=5&&n.along>0){M.om=true;M.omT=S.t;toast('Marcador externo (OM)','info')}
+  if(!M.locC&&n.flag!=='OFF'&&Math.abs(n.dots)<=1&&Math.abs(n180(S.hdg-M.C))<=35){M.locC=true;setCp('loc',true,`${mmss(S.t)} · ${dc(n.along)} NM`);toast('✓ Localizador interceptado','ok')}
+  if(!M.gsC&&n.gsOk&&Math.abs(n.gs)<=0.5){M.gsC=true;setCp('gs',true,`${dc(n.along)} NM · ${Math.round(S.alt)} ft`);toast('✓ Rampa: inicie a descida','ok')}
+  M.ph=!M.locC?'iloc':!M.gsC?'igs':'fin';
+  if(M.locC){M.locT+=dt;if(n.flag!=='OFF'&&Math.abs(n.dots)<=1)M.locIn+=dt}
+  if(M.gsC){M.gsT+=dt;if(n.gsOk&&Math.abs(n.gs)<=1)M.gsIn+=dt}
+  const end=S.alt<=200&&n.along>-0.2,over=n.along<-0.2||S.t>1500;
+  if(end||over){
+    if(!M.locC)setCp('loc',false,'não interceptou');if(!M.gsC)setCp('gs',false,'não capturou');
+    const lp=M.locT?M.locIn/M.locT*100:0,gp=M.gsT?M.gsIn/M.gsT*100:0;M.lp=lp;M.gp=gp;
+    setCp('locTrk',M.locT>0&&lp>=80,M.locT?`${Math.round(lp)}% em meia escala`:'—');
+    setCp('gsTrk',M.gsT>0&&gp>=80,M.gsT?`${Math.round(gp)}% em ±1 ponto`:'—');
+    const ok=end&&M.locC&&M.gsC&&n.flag!=='OFF'&&Math.abs(n.dots)<=1&&n.gsOk&&Math.abs(n.gs)<=1;M.land=ok;
+    setCp('da',ok,end?`LOC ${dc(n.dots)} · GS ${dc(n.gs)} pontos`:'não chegou à DA');
+    toast(ok?'Pista à vista':'Arremeta!',ok?'ok':'no');finishMission(!end);
+  }
+}
 function arcStep(M,dt){
   const dist=Math.hypot(S.x,S.y),R=n360(deg(Math.atan2(S.x,S.y))),err=dist-M.D,tan=n360(R+90*M.s),prog=n180(R-M.R1)*M.s;
   if(M.ph==='join'){
@@ -595,10 +635,14 @@ function finishMission(fail){
     g=fail||M.pct==null?'—':M.avg<=0.2&&M.pct>=90?'A':M.avg<=0.4&&M.pct>=80?'B':'C';
     head=fail?'Missão encerrada':`Nota ${g} · ${n} de ${M.cps.length} itens`;
     sub=(M.avg!=null?`Desvio médio do arco ${dc(M.avg)} NM, máximo ${dc(M.max)} NM, ${Math.round(M.pct)}% do tempo em ±0,5 NM. `:'Não entrou no arco. ')+`Vento real ${S.wSpd?w+" kt":"calmo"}.`;
+  }else if(M.kind==='ils'){
+    const n=M.cps.filter(c=>c.ok).length;score=Math.round(n/M.cps.length*100);g=n===5?'A':n>=4?'B':'C';
+    head=`${M.land?'Pista à vista':'Arremetida'} · Nota ${g} · ${n} de ${M.cps.length} itens`;
+    sub=(M.lp!=null?`Localizador ${Math.round(M.lp)}% em meia escala, rampa ${Math.round(M.gp)}% em ±1 ponto. `:'')+`Vento real ${S.wSpd?w+" kt":"calmo"}.`;
   }else if(fail){g='—';score=null;head='Não estabilizou';sub=`Em ${mmss(S.t)} a aeronave não entrou a menos de 2° do curso. Vento real ${S.wSpd?w+" kt":"calmo"}.`}
   else{score=Math.round(M.pct);g=M.avg<=1&&M.pct>=90?'A':M.avg<=2&&M.pct>=70?'B':'C';head=`Nota ${g}`;sub=`Desvio médio ${dc(M.avg)}°, máximo ${dc(M.max)}°, ${score}% do tempo em ±2°. Vento real ${S.wSpd?w+" kt":"calmo"}.`}
   DB.sim.unshift({d:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
-    task:M.kind==='hold'?`Espera ${S.stn.type} ${f3(M.I)} ${M.right?'dir.':'esq.'}`:M.kind==='arc'?`Arco ${M.D} DME R${f3(M.R1)}→R${f3(M.R2)}${M.avg!=null?' · '+dc(M.avg)+' NM':''}`:(M.to?'Curso ':'Radial ')+f3(M.C)+(M.to?' TO':' FROM'),w,avg:M.kind==='arc'?null:M.avg??null,pct:score,g});
+    task:M.kind==='hold'?`Espera ${S.stn.type} ${f3(M.I)} ${M.right?'dir.':'esq.'}`:M.kind==='ils'?`ILS ${M.rwyS}${M.land?' · pista à vista':' · arremetida'}`:M.kind==='arc'?`Arco ${M.D} DME R${f3(M.R1)}→R${f3(M.R2)}${M.avg!=null?' · '+dc(M.avg)+' NM':''}`:(M.to?'Curso ':'Radial ')+f3(M.C)+(M.to?' TO':' FROM'),w,avg:M.kind==='arc'?null:M.avg??null,pct:score,g});
   DB.sim=DB.sim.slice(0,100);save();
   $('#result').innerHTML=`<h3>${head}</h3><p>${sub}</p><div class="row"><button class="pri" id="rNew">Nova missão</button><button id="rMap">Ver trajetória</button></div>`;
   $('#result').hidden=false;$('#rNew').onclick=newMission;$('#rMap').onclick=()=>setMap(true);
@@ -610,12 +654,28 @@ function ndbSym(x,cx,cy,s,label){
   x.beginPath();x.arc(cx,cy,2.4,0,7);x.fill();
   if(label){x.font='600 14px "Barlow Condensed",sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(label,cx+s*1.3+3,cy-s)}
 }
+const C2=a=>`rgba(255,79,216,${a})`;
+// perfil vertical do ILS na parte de baixo do mapa
+function profile(x,w,h,M){
+  const ph=Math.min(90,h*0.2),y0=h-ph-26,x0=12,x1=w-12,NM=8,AL=2700,ux=Math.sin(rad(M.C)),uy=Math.cos(rad(M.C));
+  const X=a=>x1-(clamp(a,-0.3,NM)/NM)*(x1-x0-30),Y=al=>y0+ph-(clamp(al,0,AL)/AL)*ph;
+  x.fillStyle='rgba(8,14,20,.82)';x.fillRect(x0-4,y0-16,x1-x0+8,ph+22);
+  x.fillStyle='rgba(207,230,245,.7)';x.font='11px Barlow,sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.fillText('Perfil · rampa 3°',x0,y0-4);
+  x.strokeStyle=C2(.8);x.lineWidth=2;x.beginPath();x.moveTo(X(0),Y(50));x.lineTo(X(NM),Y(50+NM*318));x.stroke();
+  x.strokeStyle='rgba(255,255,255,.35)';x.setLineDash([3,4]);x.lineWidth=1;x.beginPath();x.moveTo(X(NM),Y(200));x.lineTo(X(0),Y(200));x.stroke();x.setLineDash([]);
+  x.fillStyle='rgba(255,255,255,.5)';x.textAlign='right';x.fillText('DA 200',x1,Y(200)-3);
+  x.strokeStyle='#5b8cff';x.beginPath();x.moveTo(X(5),y0);x.lineTo(X(5),y0+ph);x.stroke();
+  const al=q=>-(q[0]*ux+q[1]*uy);x.strokeStyle='#3ddc84';x.lineWidth=2;x.beginPath();let st=false;
+  for(const q of S.trail){if(q[2]==null)continue;x[st?'lineTo':'moveTo'](X(al(q)),Y(q[2]));st=true}x.lineTo(X(al([S.x,S.y])),Y(S.alt));x.stroke();
+  x.fillStyle='#fff';x.beginPath();x.arc(X(al([S.x,S.y])),Y(S.alt),3.5,0,7);x.fill();
+  x.fillStyle='#e8e8e8';x.fillRect(X(0),y0+ph-2,x1-X(0),3);
+}
 function drawMap(){
   const p=prep($('#cMap'));if(!p)return;const {x,w,h}=p;
   x.fillStyle='#0f1922';x.fillRect(0,0,w,h);
   const M=S.mis,hold=M&&M.kind==='hold',dist=Math.hypot(S.x,S.y);
-  const arc=M&&M.kind==='arc',want=[3,4,6,8,10,15,20,30,40,60,80].find(v=>v>=Math.max(dist*1.15,hold?3.4:arc?M.D*1.25:5))||80;if(!S.drag)S.rg+=(want-S.rg)*0.04;
-  const k=(Math.min(w,h)/2-18)/S.rg,cx=w/2,cy=h/2,P=(E,N)=>[cx+E*k,cy-N*k],D=b=>[Math.sin(rad(b)),Math.cos(rad(b))];
+  const arc=M&&M.kind==='arc',want=[3,4,6,8,10,15,20,30,40,60,80].find(v=>v>=Math.max(dist*1.15,hold?3.4:arc?M.D*1.25:(M&&M.kind==='ils')?4:5))||80;if(!S.drag)S.rg+=(want-S.rg)*0.04;
+  const ilsMap=M&&M.kind==="ils",k=(Math.min(w,h)/2-18)/S.rg*(ilsMap?0.85:1),cx=w/2,cy=ilsMap?h*0.4:h/2,P=(E,N)=>[cx+E*k,cy-N*k],D=b=>[Math.sin(rad(b)),Math.cos(rad(b))];
   const gs=S.rg>25?10:S.rg>8?2:1;x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=1;
   for(let v=-Math.ceil(S.rg*1.5/gs)*gs;v<=S.rg*1.5;v+=gs){x.beginPath();x.moveTo(...P(v,-S.rg*2));x.lineTo(...P(v,S.rg*2));x.moveTo(...P(-S.rg*2,v));x.lineTo(...P(S.rg*2,v));x.stroke()}
   x.fillStyle='rgba(255,255,255,.35)';x.font='12px Barlow,sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.fillText(`grade ${gs} NM`,10,h-10);
@@ -632,19 +692,29 @@ function drawMap(){
     x.strokeStyle='rgba(255,79,216,.45)';x.lineWidth=1.5;x.setLineDash([4,6]);for(const b of[M.R1,M.R2]){const [u,v]=D(b);x.beginPath();x.moveTo(cx,cy);x.lineTo(...P(u*(M.D+3),v*(M.D+3)));x.stroke()}x.setLineDash([]);
     x.fillStyle=C.mag;x.font='600 13px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';for(const b of[M.R1,M.R2]){const [u,v]=D(b);x.fillText('R'+f3(b),...P(u*(M.D+3.8),v*(M.D+3.8)))}
     {const am=M.R1+M.s*M.span/2,[u,v]=D(am),[ax2,ay2]=P(u*M.D,v*M.D);x.save();x.translate(ax2,ay2);x.rotate(rad(am+90*M.s));x.beginPath();x.moveTo(0,-8);x.lineTo(-6,5);x.lineTo(6,5);x.closePath();x.fill();x.restore()}
+  }else if(M&&M.kind==='ils'){
+    const C=M.C,[ux,uy]=D(C),b=C+180,A=[ux,uy];
+    const [l1x,l1y]=D(b-2.5),[l2x,l2y]=D(b+2.5),[bx,by]=D(b);
+    x.fillStyle='rgba(255,79,216,.12)';x.beginPath();x.moveTo(...P(A[0],A[1]));x.lineTo(...P(A[0]+l1x*14,A[1]+l1y*14));x.lineTo(...P(A[0]+l2x*14,A[1]+l2y*14));x.closePath();x.fill();
+    x.strokeStyle=C2(.6);x.setLineDash([6,6]);x.lineWidth=1.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(...P(bx*13,by*13));x.stroke();x.setLineDash([]);
+    {const [ox,oy]=P(bx*5,by*5);x.save();x.translate(ox,oy);x.rotate(rad(C));x.strokeStyle='#5b8cff';x.lineWidth=2;x.beginPath();x.ellipse(0,0,Math.max(6,0.6*k),Math.max(3,0.25*k),0,0,7);x.stroke();x.restore();x.fillStyle='#8fb0ff';x.font='600 12px "Barlow Condensed",sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('OM',ox+10,oy-10)}
+    {x.save();x.translate(cx,cy);x.rotate(rad(C));const L=Math.max(18,0.6*k),W2=Math.max(5,0.05*k);x.fillStyle='#e8e8e8';x.fillRect(-W2/2,-L,W2,L);x.restore();
+     const [tx,ty]=P(-bx*0.9,-by*0.9);x.fillStyle='#e8e8e8';x.font='600 13px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('RWY '+M.rwyS,tx+14,ty)}
   }else if(M){
     const b=M.to?M.C+180:M.C,[u,v]=D(b);x.strokeStyle=C.mag;x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);x.lineTo(...P(u*big,v*big));x.stroke();
     for(const f of[0.35,0.7]){const [ax,ay]=P(u*S.rg*f,v*S.rg*f);x.save();x.translate(ax,ay);x.rotate(rad(M.C));x.fillStyle=C.mag;x.beginPath();x.moveTo(0,-8);x.lineTo(-6,5);x.lineTo(6,5);x.closePath();x.fill();x.restore()}
   }
   if(S.trail.length){x.strokeStyle='#3ddc84';x.lineWidth=2;x.beginPath();S.trail.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(q[0],q[1])));x.lineTo(...P(S.x,S.y));x.stroke()}
-  if(S.stn.type==='VOR')vor(x,cx,cy,8,S.stn.id);else ndbSym(x,cx,cy,8,S.stn.id);
+  if(S.stn.type==='VOR')vor(x,cx,cy,8,S.stn.id);else if(S.stn.type==='NDB')ndbSym(x,cx,cy,8,S.stn.id);
+  if(M&&M.kind==='ils')profile(x,w,h,M);
   S.mt={k,cx,cy,w,h};const [ax,ay]=P(S.x,S.y);heli(x,clamp(ax,12,w-12),clamp(ay,12,h-12),18,S.hdg,'#ffffff');
   x.fillStyle='#cfe6f5';x.font='600 14px "Barlow Condensed",sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.fillText('N ↑',12,22);
   if(S.showWind&&S.wSpd){const g=18+S.wSpd*0.6,ox=w-44,oy=40;x.save();x.translate(ox,oy);x.rotate(rad(S.wDir+180));x.strokeStyle=C.cyan;x.lineWidth=2.5;x.beginPath();x.moveTo(0,g/2);x.lineTo(0,-g/2);x.moveTo(-6,-g/2+8);x.lineTo(0,-g/2);x.lineTo(6,-g/2+8);x.stroke();x.restore();x.fillStyle=C.cyan;x.textAlign='center';x.fillText(`${S.wSpd} kt`,ox,oy+g/2+18)}
 }
-function drawADI(cv){
+function drawADI(cv,n){
   const p=prep(cv);if(!p)return;const {x,w,h}=p,cx=w/2,cy=h*0.48,K=h/48,F=s=>`600 ${Math.round(s)}px "Barlow Condensed",sans-serif`;
-  x.save();x.translate(cx,cy);x.rotate(rad(-S.roll));
+  const fpa=deg(Math.atan2(S.vsA,Math.max(30,S.gs||S.tas)*101.27));
+  x.save();x.translate(cx,cy);x.rotate(rad(-S.roll));x.translate(0,fpa*K);
   const g1=x.createLinearGradient(0,-h,0,0);g1.addColorStop(0,'#0a49ad');g1.addColorStop(1,'#3f8ef2');x.fillStyle=g1;x.fillRect(-w*1.5,-h*1.5,w*3,h*1.5);
   const g2=x.createLinearGradient(0,0,0,h);g2.addColorStop(0,'#94602d');g2.addColorStop(1,'#5b3a19');x.fillStyle=g2;x.fillRect(-w*1.5,0,w*3,h*1.5);
   x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(-w*1.5,0);x.lineTo(w*1.5,0);x.stroke();
@@ -667,14 +737,23 @@ function drawADI(cv){
     const bh=h*0.085;x.fillStyle='#000';x.strokeStyle='#fff';x.lineWidth=1.5;x.fillRect(x0+2,cy-bh/2,tw-4,bh);x.strokeRect(x0+2,cy-bh/2,tw-4,bh);
     x.fillStyle='#fff';x.font=F(Math.max(11,w*0.065));x.textAlign='center';x.fillText(Math.round(val),x0+tw/2,cy+1);
   };
-  tape(0,S.tas,5,10,h*0.76/60,false);tape(w-w*0.19,3000,100,500,h*0.76/900,true);
+  tape(0,S.tas,5,10,h*0.76/60,false);tape(w-w*0.19,S.alt,100,500,h*0.76/900,true);
+  if(S.stn.type==='ILS'){gsScale(x,w-w*0.19-w*0.055,cy,h*0.07,n);const M=S.mis;if(M&&M.omT!=null&&S.t-M.omT<8&&Math.floor(S.t*2)%2===0){x.fillStyle='#3d7bff';x.fillRect(w*0.22,h*0.12,w*0.13,h*0.07);x.fillStyle='#fff';x.font=F(h*0.055);x.textAlign='center';x.textBaseline='middle';x.fillText('OM',w*0.285,h*0.157)}
+    x.fillStyle='#fff';x.font=F(Math.max(10,w*0.048));x.textAlign='right';x.textBaseline='top';x.fillText(`VS ${S.vsA>0?'+':''}${Math.round(S.vsA/10)*10}`,w-w*0.2,h*0.11)}
   x.fillStyle='#cfd3d8';x.font=F(Math.max(10,w*0.048));x.textBaseline='alphabetic';x.textAlign='left';x.fillText('IAS kt',4,h*0.97);x.textAlign='right';x.fillText('ALT ft',w-4,h*0.97);
   x.textAlign='center';x.fillStyle='#fff';x.fillText(`GS ${Math.round(S.gs||S.tas)}`,cx,h*0.97);
+}
+function gsScale(x,gx,gy,sp,n){
+  x.save();x.strokeStyle='#ecece6';x.lineWidth=1.5;for(const k of[-2,-1,1,2]){x.beginPath();x.arc(gx,gy+k*sp,sp*0.22,0,7);x.stroke()}
+  x.beginPath();x.moveTo(gx-sp*0.5,gy);x.lineTo(gx+sp*0.5,gy);x.stroke();
+  if(n&&n.gsOk){const y=gy+clamp(n.gs,-2.4,2.4)*sp;x.fillStyle=C.mag;x.beginPath();x.moveTo(gx,y-sp*0.42);x.lineTo(gx+sp*0.32,y);x.lineTo(gx,y+sp*0.42);x.lineTo(gx-sp*0.32,y);x.closePath();x.fill()}
+  else{x.fillStyle=C.red;x.font=`700 ${Math.round(sp*0.55)}px "Barlow Condensed",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('GS',gx,gy-sp*2.9)}
+  x.restore();
 }
 function drawAHSI(cv,n,S=window.S0){
   const p=prep(cv);if(!p)return;const {x,w,h}=p,c=w/2,cy=h*0.55,r=w*0.33,F=s=>`600 ${Math.round(s)}px "Barlow Condensed",sans-serif`;
   x.fillStyle='#000';x.fillRect(0,0,w,h);
-  const vorOK=S.stn.type==='VOR',adfOK=S.stn.type==='NDB';
+  const vorOK=S.stn.type==='VOR',adfOK=S.stn.type==='NDB',ils=S.stn.type==='ILS';
   x.save();x.translate(c,cy);x.strokeStyle='#ecece6';x.fillStyle='#ecece6';x.textAlign='center';x.textBaseline='middle';x.font=F(r*0.18);
   for(let i=0;i<360;i+=5){x.save();x.rotate(rad(i-S.hdg));const L=i%10===0?r*0.1:r*0.055;x.lineWidth=i%30===0?2:1;x.beginPath();x.moveTo(0,-r);x.lineTo(0,-r+L);x.stroke();if(i%30===0)x.fillText({0:'N',90:'E',180:'S',270:'W'}[i]??String(i/10),0,-r+r*0.25);x.restore()}
   for(const a of[45,135,225,315]){x.save();x.rotate(rad(a));x.lineWidth=2;x.beginPath();x.moveTo(0,-r-3);x.lineTo(0,-r-r*0.09);x.stroke();x.restore()}
@@ -688,32 +767,35 @@ function drawAHSI(cv,n,S=window.S0){
     if(dbl){x.beginPath();x.moveTo(-o,r*0.95);x.lineTo(o,r*0.95);x.stroke()}
     x.beginPath();x.moveTo(0,-r*0.97);x.lineTo(-r*0.075,-r*0.79);x.lineTo(r*0.075,-r*0.79);x.closePath();dbl?x.stroke():x.fill();x.restore()};
   if(S.bp2&&adfOK)bp(true,'#ffffff');if(S.bp1&&vorOK)bp(false,C.cyan);
-  const live=vorOK&&n.flag!=='OFF';
+  const live=(vorOK||ils)&&n.flag!=='OFF';
   x.save();x.translate(c,cy);x.rotate(rad(S.crs-S.hdg));const sp=r*0.15;x.strokeStyle='#ecece6';x.lineWidth=1.5;
   for(const k2 of[-2,-1,1,2]){x.beginPath();x.arc(k2*sp,0,r*0.032,0,7);x.stroke()}
   x.strokeStyle=C.grn;x.fillStyle=C.grn;x.lineWidth=r*0.04;
   x.beginPath();x.moveTo(0,-r*0.42);x.lineTo(0,-r*0.68);x.stroke();
   x.beginPath();x.moveTo(0,-r*0.86);x.lineTo(-r*0.075,-r*0.66);x.lineTo(r*0.075,-r*0.66);x.closePath();x.fill();
   x.beginPath();x.moveTo(0,r*0.42);x.lineTo(0,r*0.82);x.stroke();
-  if(live){const off=clamp(n.dev/5,-2.5,2.5)*sp;x.beginPath();x.moveTo(off,-r*0.38);x.lineTo(off,r*0.38);x.stroke();
-    const to=n.flag==='TO',yy=to?-r*0.24:r*0.24,d=to?-1:1;x.beginPath();x.moveTo(r*0.24,yy+d*r*0.1);x.lineTo(r*0.18,yy-d*r*0.04);x.lineTo(r*0.3,yy-d*r*0.04);x.closePath();x.fill()}
+  if(live){const off=clamp(n.dots??n.dev/5,-2.5,2.5)*sp;x.beginPath();x.moveTo(off,-r*0.38);x.lineTo(off,r*0.38);x.stroke();
+    if(!ils){const to=n.flag==='TO',yy=to?-r*0.24:r*0.24,d=to?-1:1;x.beginPath();x.moveTo(r*0.24,yy+d*r*0.1);x.lineTo(r*0.18,yy-d*r*0.04);x.lineTo(r*0.3,yy-d*r*0.04);x.closePath();x.fill()}}
   x.restore();
   heli(x,c,cy,r*0.2,0,'#ffffff');
-  if(!live){x.fillStyle=C.red;x.font=F(r*0.15);x.textAlign='center';x.fillText('VOR1',c-r*0.45,cy-r*0.12);x.strokeStyle=C.red;x.lineWidth=2;x.strokeRect(c-r*0.62,cy-r*0.22,r*0.34,r*0.2)}
+  if(!live){x.fillStyle=C.red;x.font=F(r*0.15);x.textAlign='center';x.fillText(ils?'LOC1':'VOR1',c-r*0.45,cy-r*0.12);x.strokeStyle=C.red;x.lineWidth=2;x.strokeRect(c-r*0.62,cy-r*0.22,r*0.34,r*0.2)}
   const m=w*0.035,l1=Math.max(10,w*0.05),l2=Math.max(12,w*0.068);x.textBaseline='top';
   x.textAlign='left';x.fillStyle=C.cyan;x.font=F(l1);x.fillText('HDG',m,m);x.font=F(l2);x.fillText(f3(S.bug),m,m+l1);
-  x.textAlign='right';x.fillStyle=C.grn;x.font=F(l1);x.fillText('CRS · VOR1',w-m,m);x.font=F(l2);x.fillText(f3(S.crs),w-m,m+l1);
-  {const y=m+l1+l2+l1*0.6;x.textAlign='left';x.fillStyle='#ffffff';x.font=F(l1);x.fillText('DME',m,y);x.font=F(l2);x.fillText(vorOK?n.dist.toFixed(1).replace('.',',')+' NM':'---',m,y+l1)}
+  x.textAlign='right';x.fillStyle=C.grn;x.font=F(l1);x.fillText(ils?'CRS · LOC1':'CRS · VOR1',w-m,m);x.font=F(l2);x.fillText(f3(S.crs),w-m,m+l1);
+  {const y=m+l1+l2+l1*0.6;x.textAlign='left';x.fillStyle='#ffffff';x.font=F(l1);x.fillText('DME',m,y);x.font=F(l2);x.fillText(vorOK||ils?n.dist.toFixed(1).replace('.',',')+' NM':'---',m,y+l1)}
+  if(ils)gsScale(x,c+r+(w-c-r)*0.5,cy,r*0.15,n);
   if(S.cr&&(S.cr.on||S.cr.t>0)){const y=m+l1+l2+l1*0.6;x.textAlign='right';x.fillStyle=S.cr.on?C.sym:'#cfd3d8';x.font=F(l1);x.fillText(S.cr.on?'CRONO ▶':'CRONO ■',w-m,y);x.font=F(l2);x.fillText(mmss(S.cr.t),w-m,y+l1)}
   x.textBaseline='bottom';x.font=F(l1);
   x.textAlign='left';x.fillStyle=S.bp1?C.cyan:'#6b7178';x.fillText(S.bp1?'◇ VOR1':'◇ OFF',m,h-m-l1);x.fillText(S.bp1?(vorOK?S.stn.id:'sem sinal'):'',m,h-m);
   x.textAlign='right';x.fillStyle=S.bp2?'#ffffff':'#6b7178';x.fillText(S.bp2?'◇◇ ADF':'◇◇ OFF',w-m,h-m-l1);x.fillText(S.bp2?(adfOK?S.stn.id:'sem sinal'):'',w-m,h-m);
 }
-function drawSim(){const n=nav(S.x,S.y,S.crs);drawADI($('#cADI'));drawAHSI($('#cHSI'),n);if(S.map)drawMap();return n}
+function drawSim(){const n=S.mis&&S.mis.kind==='ils'?ilsNav(S.mis):nav(S.x,S.y,S.crs);drawADI($('#cADI'),n);drawAHSI($('#cHSI'),n);if(S.map)drawMap();return n}
 let lastUI=0;
 function ui(n){
   const ch=[['CRS',f3(S.crs)],['HDG',f3(S.bug)],['WND',S.showWind?(S.wSpd?`${f3(S.wDir)}/${S.wSpd}`:'calmo'):'oculto'],['GS',Math.round(S.gs||S.tas)+' kt'],['Tempo',mmss(S.t)]];
-  if(S.stn.type==='VOR')ch.splice(3,0,['DME',dc(n.dist)+' NM']);
+  if(S.stn.type==='VOR'||S.stn.type==='ILS')ch.splice(3,0,['DME',dc(n.dist)+' NM']);
+  const ilsM=S.mis&&S.mis.kind==='ils';$('#vsBar').hidden=!ilsM;
+  if(ilsM){ch.splice(2,0,['ALT',Math.round(S.alt)+' ft']);const g5=Math.round((S.gs||S.tas)*5/50)*50;$('#vsV').textContent=`${S.vs>0?'+':''}${S.vs} ft/min`;$('#altV').textContent=`${Math.round(S.alt).toLocaleString('pt-BR')} ft`;$('#vsHint').textContent=`GS ${Math.round(S.gs||S.tas)} × 5 ≈ −${g5}`;$('#kVs').setAttribute('aria-valuenow',S.vs)}
   $('#chips').innerHTML=ch.map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('');
   $('#dragHint').hidden=!canDrag();const M=S.mis;$('#status').textContent=!M?'—':M.done?'concluída':PH[M.ph]||'';
   crUI();$('#kCrs').setAttribute('aria-valuenow',Math.round(S.crs)||360);$('#kHdg').setAttribute('aria-valuenow',Math.round(S.bug)||360);
@@ -752,7 +834,7 @@ $('#bCr').onclick=crTap;
 $('#bBp1').onclick=()=>{S.bp1=!S.bp1;$('#bBp1').classList.toggle('off',!S.bp1)};
 $('#bBp2').onclick=()=>{S.bp2=!S.bp2;$('#bBp2').classList.toggle('off',!S.bp2)};
 // arrastar a aeronave no mapa (só antes do início da avaliação)
-function canDrag(){const M=S.mis;return !!M&&!M.done&&(M.ph==='app'||M.ph==='join'||M.ph==='int')}
+function canDrag(){const M=S.mis;return !!M&&!M.done&&(M.ph==='app'||M.ph==='join'||M.ph==='int'||M.ph==='iloc')}
 function mapPt(cx0,cy0){const b=$('#cMap').getBoundingClientRect();return [cx0-b.left,cy0-b.top]}
 function nearAc(px,py){const t=S.mt;if(!t)return false;const ax=clamp(t.cx+S.x*t.k,12,t.w-12),ay=clamp(t.cy-S.y*t.k,12,t.h-12);return Math.hypot(px-ax,py-ay)<38}
 function dragTo(px,py){const t=S.mt;S.x=(px-t.cx)/t.k;S.y=(t.cy-py)/t.k;drawMap()}
@@ -768,6 +850,8 @@ function dragEnd(){if(!S.drag)return;S.drag=false;const M=S.mis,d=Math.hypot(S.x
   cv.addEventListener('touchmove',e=>{if(!S.drag)return;e.preventDefault();const t=e.touches[0],[px,py]=mapPt(t.clientX,t.clientY);dragTo(px,py)},{passive:false});
   cv.addEventListener('touchend',dragEnd);cv.addEventListener('touchcancel',dragEnd);
   cv.addEventListener('mousemove',e=>{if(S.drag)return;const [px,py]=mapPt(e.clientX,e.clientY);cv.style.cursor=nearAc(px,py)&&canDrag()?'grab':''});}
+const turnVs=d=>{S.vs=clamp(Math.round(S.vs/50)*50+d*50,-1500,1000);lastUI=0};
+const spinV=knob($('#kVs'),turnVs,()=>{S.vs=0;lastUI=0;toast('VS zerado: voo nivelado','info')});
 const SPS=[1,2,4,8,16];$('#spR').oninput=e=>{S.sp=SPS[+e.target.value];$('#spV').textContent=S.sp+'×'};
 const togglePause=()=>{if(S.mis&&S.mis.done)return;S.run=!S.run;$('#pause').textContent=S.run?'Pausar':'Continuar'};
 $('#pause').onclick=togglePause;$('#newMis').onclick=newMission;
@@ -780,7 +864,7 @@ document.addEventListener('keydown',e=>{
   const m=e.shiftKey?10:1,k=e.key;
   if(k==='ArrowLeft'){turnHdg(-m);spinH(-m*7.5)}else if(k==='ArrowRight'){turnHdg(m);spinH(m*7.5)}
   else if(k==='ArrowUp'){turnCrs(m);spinC(m*7.5)}else if(k==='ArrowDown'){turnCrs(-m);spinC(-m*7.5)}
-  else if(k===' '){if(e.target.tagName==='BUTTON')return;togglePause()}else if(k==='n'||k==='N')newMission();else if(k==='c'||k==='C')crTap();else return;
+  else if(k===' '){if(e.target.tagName==='BUTTON')return;togglePause()}else if(k==='n'||k==='N')newMission();else if(k==='c'||k==='C')crTap();else if(k==='w'||k==='W'||k==='PageUp'){turnVs(1);spinV(7.5)}else if(k==='s'||k==='S'||k==='PageDown'){turnVs(-1);spinV(-7.5)}else return;
   e.preventDefault();
 });
 
