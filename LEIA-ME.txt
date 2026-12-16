@@ -1,0 +1,21 @@
+IFR TRAINER - VERTICAL HELICÓPTEROS · Por Luiz Ignacio
+
+Esta pasta é o app completo. Para colocar no ar com um link próprio:
+
+Opção rápida (Netlify Drop, grátis):
+1. No computador, abra https://app.netlify.com/drop
+2. Arraste esta pasta inteira para a página.
+3. Copie o link gerado e mande para os alunos.
+
+Opção GitHub Pages (grátis):
+1. Crie um repositório público e envie todos os arquivos desta pasta.
+2. Em Settings > Pages, escolha a branch main e a pasta raiz.
+3. O link fica https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/
+
+No celular de cada aluno:
+- iPhone (Safari): abrir o link > Compartilhar > Adicionar à Tela de Início.
+- Android (Chrome): abrir o link > menu ⋮ > Instalar app (ou Adicionar à tela inicial).
+Depois de aberto uma vez com internet, o app funciona sem internet.
+
+O histórico de cada aluno fica salvo só no aparelho dele.
+Para atualizar: substitua o index.html e, no sw.js, troque 'ifr-trainer-v5' por 'ifr-trainer-v6'.
