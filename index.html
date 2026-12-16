@@ -73,7 +73,7 @@ nav a.on{color:var(--ink);border-color:var(--acc)}
 .toast.ok{border-color:var(--acc)}.toast.no{border-color:var(--bad)}.toast.info{border-color:var(--sky)}
 .aspen{display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"kl adi hsi kr";align-items:center;background:linear-gradient(#36393d,#1d1f22);border:1px solid #474b50;border-radius:22px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35)}
 @media(max-width:640px){.aspen{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"hsi hsi hsi" "kl adi kr";padding:8px;gap:8px;border-radius:16px}#sADI{max-width:150px;justify-self:center;width:100%}.aspen .kw span{display:none}
-.fgrid{gap:10px}.g-pan{display:contents}.g-clr{order:1}.aspen{order:2}.g-map{order:3}.cps{order:4;margin-top:0}#result{order:4;margin-top:0}.ctl{order:5;margin-top:0}.g-pan>.keys{order:6}
+.fgrid{gap:10px}.g-pan{display:contents}.g-clr{order:1}.aspen{order:2}.g-map{order:3}.cps{order:4;margin-top:0}#result{order:4;margin-top:0}.spd{order:2;margin-top:0;padding:6px 10px;gap:10px}.ctl{order:5;margin-top:0}.g-pan>.keys{order:6}
 .clr{padding:10px 12px;margin-bottom:6px}.clr h2{font-size:19px;margin:4px 0}.clr #clrSub{display:none}.chips{margin-bottom:0;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips span{flex:none}.chips span{padding:2px 9px;font-size:12px}.chips b{font-size:13px;margin-left:4px}}
 .scr{background:#000;border-radius:10px;padding:3px;box-shadow:inset 0 0 0 2px #0a0a0a,0 0 0 1px #4a4e53}
 .scr canvas{width:100%;aspect-ratio:1;display:block;border-radius:7px}
@@ -109,6 +109,9 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 label.ck{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 .keys{color:var(--mut);font-size:13px;margin-top:10px}
+.spd{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em auto;gap:12px;align-items:center;margin-top:12px;background:var(--card);border-radius:14px;padding:8px 12px}
+.spd .lbl{margin:0}.spd b{font:600 22px "Barlow Condensed",sans-serif;text-align:right}.spd button{min-height:40px;padding:0 14px}
+.mapwrap .hint{position:absolute;left:10px;bottom:8px;margin:0;font-size:12px;color:rgba(207,230,245,.7);pointer-events:none}
 </style>
 <section id="v-sim" class="view band"><div class="wrap">
   <div class="fgrid">
@@ -117,7 +120,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
       <div class="chips" id="chips"></div>
     </div>
     <div class="g-map">
-      <div class="mapwrap"><canvas id="cMap"></canvas><div id="toasts"></div>
+      <div class="mapwrap"><canvas id="cMap"></canvas><div id="toasts"></div><p class="hint" id="dragHint">Arraste a aeronave para adiantar a missão</p>
         <div id="mapCover" hidden><h3>Mapa oculto</h3><p>Voe só pelos instrumentos. Abra o mapa para conferir a posição ou rever a trajetória.</p><button id="mapShow">Mostrar mapa</button></div>
       </div>
     </div>
@@ -128,12 +131,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
         <div class="scr" id="sHSI"><canvas id="cHSI"></canvas><div class="skeys"><button id="bBp1">◇ VOR1</button><button id="bBp2">◇◇ ADF</button><button id="bCr" aria-label="Cronômetro">⏱ Iniciar</button></div></div>
         <div class="kw r"><b>HDG</b><div class="knob" id="kHdg" tabindex="0" role="slider" aria-label="Knob de proa (HDG)" aria-valuemin="1" aria-valuemax="360"><div class="rot"><i></i></div></div><span>2 toques: sync</span></div>
       </div>
+      <div class="spd"><span class="lbl">Velocidade</span><input type="range" id="spR" min="0" max="4" step="1" value="0" aria-label="Velocidade da simulação"><b id="spV">1×</b><button id="pause">Pausar</button></div>
       <div class="cps" id="cps"></div>
       <div id="result" hidden></div>
       <div class="ctl">
         <div><p class="lbl">Missão</p><div class="row"><select id="misType" aria-label="Tipo de missão"><option value="hold">Espera (VOR ou NDB)</option><option value="from">Radial afastando</option><option value="to">Curso aproximando</option><option value="arc">Arco DME</option><option value="rnd">Aleatória</option></select><button class="pri" id="newMis">Nova missão</button></div>
           <select id="orbSel" aria-label="Tipo de órbita" style="margin-top:8px;width:100%;max-width:100%"><option value="mix">Órbitas: padrão e não padrão</option><option value="r">Só padrão (direita)</option><option value="l">Só não padrão (esquerda)</option></select></div>
-        <div><p class="lbl">Tempo</p><div class="row seg" id="spSeg"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button><button data-s="8">8×</button><button id="pause">Pausar</button></div></div>
         <div><p class="lbl">Vento na próxima missão</p><select id="wind" aria-label="Vento"><option value="0">Calmo</option><option value="1" selected>Fraco (5–10 kt)</option><option value="2">Moderado (12–20 kt)</option><option value="3">Forte (22–35 kt)</option></select>
           <label class="ck"><input type="checkbox" id="showWind"> Mostrar vento</label></div>
         <div><p class="lbl">TAS <b id="tasVal">110</b> kt</p><input type="range" id="tas" min="60" max="150" step="5" value="110" aria-label="TAS">
@@ -456,20 +459,20 @@ function newMission(){
   if(kind==='hold'){
     const I=ri(0,71)*5,right=orbRight($('#orbSel').value),s=right?1:-1,ndb=Math.random()<0.5,b=n360(I+180);
     S.stn=ndb?{type:'NDB',id:'IA'}:{type:'VOR',id:'TRN'};
-    const B0=n360(pickHdg(I,right)+180+ri(-4,4)),d0=rnd(6,9);S.x=d0*Math.sin(rad(B0));S.y=d0*Math.cos(rad(B0));S.hdg=S.bug=n360(Math.round(B0+180));
+    const B0=n360(pickHdg(I,right)+180+ri(-4,4)),d0=rnd(2.5,3.5);S.x=d0*Math.sin(rad(B0));S.y=d0*Math.cos(rad(B0));S.hdg=S.bug=n360(Math.round(B0+180));
     S.mis={kind,I,right,s,ph:'app',np:0,arm:true,minD:1e9,est:false,estT:0,eSum:0,eT:0,cps:CPL.hold.map(([k,l])=>({k,l,ok:null,det:''}))};
     const side=CARD[Math.round(b/45)%8],dir=dirName(s);
     $('#clrTxt').textContent=`Espera no ${S.stn.type} ${S.stn.id}: curso de aproximação ${f3(I)}°, afastamento ${f3(b)}°, curvas pela ${dir} (${orbName(right)}).`;
     $('#clrSub').textContent='Voe direto ao fixo, faça a entrada correta e complete uma volta no padrão (pernas de 1 min). Avaliado no final.';
   }else if(kind==='arc'){
     S.stn={type:'VOR',id:'TRN'};const D=ri(7,15),s=pick([1,-1]),R1=ri(0,71)*5,span=ri(6,12)*10,R2=n360(R1+s*span),out=Math.random()<0.5;
-    const d0=out?Math.max(2,D-rnd(4,5)):D+rnd(4,6);S.x=d0*Math.sin(rad(R1));S.y=d0*Math.cos(rad(R1));S.hdg=S.bug=n360(out?R1:R1+180);
+    const d0=out?Math.max(2,D-rnd(1.5,2.5)):D+rnd(1.5,2.5);S.x=d0*Math.sin(rad(R1));S.y=d0*Math.cos(rad(R1));S.hdg=S.bug=n360(out?R1:R1+180);
     S.mis={kind:'arc',D,s,R1,R2,span,ph:'join',tEval:0,sum:0,inT:0,max:0,cps:CPL.arc.map(([k,l])=>({k,l,ok:null,det:''}))};
     $('#clrTxt').textContent=`Arco de ${D} DME do VOR TRN, sentido ${s>0?'horário':'anti-horário'}, da radial ${f3(R1)} até a radial ${f3(R2)}.`;
     $('#clrSub').textContent=`Você está na radial ${f3(R1)}, ${out?'afastando':'aproximando'}. Antecipe a curva cerca de 0,5 NM antes do arco, mantenha ±0,5 NM (ponteiro de rumo perto da ponta da asa) e termine na radial ${f3(R2)}.`;
   }else{
     S.stn={type:'VOR',id:'TRN'};const Cc=ri(0,71)*5,to=kind==='to';let R0,d0;
-    if(!to){R0=n360(Cc+pick([-1,1])*rnd(25,110));d0=rnd(6,14)}else{R0=n360(Cc+180+pick([-1,1])*rnd(25,80));d0=rnd(14,22)}
+    if(!to){R0=n360(Cc+pick([-1,1])*rnd(25,110));d0=rnd(4,8)}else{R0=n360(Cc+180+pick([-1,1])*rnd(25,80));d0=rnd(9,14)}
     S.x=d0*Math.sin(rad(R0));S.y=d0*Math.cos(rad(R0));S.hdg=S.bug=ri(0,71)*5;
     S.mis={kind:'icpt',to,C:Cc,ph:'int',tEval:0,sum:0,inT:0,max:0,cps:CPL.icpt.map(([k,l])=>({k,l,ok:null,det:''}))};
     $('#clrTxt').textContent=to?`Intercepte o curso ${f3(Cc)}° para o VOR TRN (radial ${f3(Cc+180)}).`:`Intercepte e mantenha a radial ${f3(Cc)} do VOR TRN, afastando.`;
@@ -611,7 +614,7 @@ function drawMap(){
   const p=prep($('#cMap'));if(!p)return;const {x,w,h}=p;
   x.fillStyle='#0f1922';x.fillRect(0,0,w,h);
   const M=S.mis,hold=M&&M.kind==='hold',dist=Math.hypot(S.x,S.y);
-  const arc=M&&M.kind==='arc',want=[3,4,6,8,10,15,20,30,40,60,80].find(v=>v>=Math.max(dist*1.15,hold?3.4:arc?M.D*1.25:5))||80;S.rg+=(want-S.rg)*0.04;
+  const arc=M&&M.kind==='arc',want=[3,4,6,8,10,15,20,30,40,60,80].find(v=>v>=Math.max(dist*1.15,hold?3.4:arc?M.D*1.25:5))||80;if(!S.drag)S.rg+=(want-S.rg)*0.04;
   const k=(Math.min(w,h)/2-18)/S.rg,cx=w/2,cy=h/2,P=(E,N)=>[cx+E*k,cy-N*k],D=b=>[Math.sin(rad(b)),Math.cos(rad(b))];
   const gs=S.rg>25?10:S.rg>8?2:1;x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=1;
   for(let v=-Math.ceil(S.rg*1.5/gs)*gs;v<=S.rg*1.5;v+=gs){x.beginPath();x.moveTo(...P(v,-S.rg*2));x.lineTo(...P(v,S.rg*2));x.moveTo(...P(-S.rg*2,v));x.lineTo(...P(S.rg*2,v));x.stroke()}
@@ -635,7 +638,7 @@ function drawMap(){
   }
   if(S.trail.length){x.strokeStyle='#3ddc84';x.lineWidth=2;x.beginPath();S.trail.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(q[0],q[1])));x.lineTo(...P(S.x,S.y));x.stroke()}
   if(S.stn.type==='VOR')vor(x,cx,cy,8,S.stn.id);else ndbSym(x,cx,cy,8,S.stn.id);
-  const [ax,ay]=P(S.x,S.y);heli(x,clamp(ax,12,w-12),clamp(ay,12,h-12),18,S.hdg,'#ffffff');
+  S.mt={k,cx,cy,w,h};const [ax,ay]=P(S.x,S.y);heli(x,clamp(ax,12,w-12),clamp(ay,12,h-12),18,S.hdg,'#ffffff');
   x.fillStyle='#cfe6f5';x.font='600 14px "Barlow Condensed",sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.fillText('N ↑',12,22);
   if(S.showWind&&S.wSpd){const g=18+S.wSpd*0.6,ox=w-44,oy=40;x.save();x.translate(ox,oy);x.rotate(rad(S.wDir+180));x.strokeStyle=C.cyan;x.lineWidth=2.5;x.beginPath();x.moveTo(0,g/2);x.lineTo(0,-g/2);x.moveTo(-6,-g/2+8);x.lineTo(0,-g/2);x.lineTo(6,-g/2+8);x.stroke();x.restore();x.fillStyle=C.cyan;x.textAlign='center';x.fillText(`${S.wSpd} kt`,ox,oy+g/2+18)}
 }
@@ -712,14 +715,14 @@ function ui(n){
   const ch=[['CRS',f3(S.crs)],['HDG',f3(S.bug)],['WND',S.showWind?(S.wSpd?`${f3(S.wDir)}/${S.wSpd}`:'calmo'):'oculto'],['GS',Math.round(S.gs||S.tas)+' kt'],['Tempo',mmss(S.t)]];
   if(S.stn.type==='VOR')ch.splice(3,0,['DME',dc(n.dist)+' NM']);
   $('#chips').innerHTML=ch.map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('');
-  const M=S.mis;$('#status').textContent=!M?'—':M.done?'concluída':PH[M.ph]||'';
+  $('#dragHint').hidden=!canDrag();const M=S.mis;$('#status').textContent=!M?'—':M.done?'concluída':PH[M.ph]||'';
   crUI();$('#kCrs').setAttribute('aria-valuenow',Math.round(S.crs)||360);$('#kHdg').setAttribute('aria-valuenow',Math.round(S.bug)||360);
 }
 let prev=performance.now(),cur='sim';
 function loop(now){
   const dt=Math.min(0.1,(now-prev)/1000);prev=now;
   if(cur==='sim'){
-    if(S.run){let t=dt*S.sp;while(t>0){const hh=Math.min(0.05,t);step(hh);t-=hh;if(!S.run)break}}
+    if(S.run&&!S.drag){let t=dt*S.sp;while(t>0){const hh=Math.min(0.05,t);step(hh);t-=hh;if(!S.run)break}}
     const n=drawSim();if(now-lastUI>200){ui(n);lastUI=now}
   }
   requestAnimationFrame(loop);
@@ -748,7 +751,24 @@ function crUI(){const c=S.cr;$('#bCr').textContent=c.on?`⏱ ${mmss(c.t)} ■`:c
 $('#bCr').onclick=crTap;
 $('#bBp1').onclick=()=>{S.bp1=!S.bp1;$('#bBp1').classList.toggle('off',!S.bp1)};
 $('#bBp2').onclick=()=>{S.bp2=!S.bp2;$('#bBp2').classList.toggle('off',!S.bp2)};
-$$('#spSeg [data-s]').forEach(b=>b.onclick=()=>{S.sp=+b.dataset.s;$$('#spSeg [data-s]').forEach(z=>z.classList.toggle('on',z===b))});
+// arrastar a aeronave no mapa (só antes do início da avaliação)
+function canDrag(){const M=S.mis;return !!M&&!M.done&&(M.ph==='app'||M.ph==='join'||M.ph==='int')}
+function mapPt(cx0,cy0){const b=$('#cMap').getBoundingClientRect();return [cx0-b.left,cy0-b.top]}
+function nearAc(px,py){const t=S.mt;if(!t)return false;const ax=clamp(t.cx+S.x*t.k,12,t.w-12),ay=clamp(t.cy-S.y*t.k,12,t.h-12);return Math.hypot(px-ax,py-ay)<38}
+function dragTo(px,py){const t=S.mt;S.x=(px-t.cx)/t.k;S.y=(t.cy-py)/t.k;drawMap()}
+function dragStart(px,py){if(!S.map||!nearAc(px,py))return false;if(!canDrag()){toast('Arraste só antes do bloqueio ou do início da avaliação','info');return false}S.drag=true;return true}
+function dragEnd(){if(!S.drag)return;S.drag=false;const M=S.mis,d=Math.hypot(S.x,S.y);
+  if(M.kind==='hold'){if(d<1.2){const f=1.2/Math.max(d,1e-3);S.x*=f;S.y*=f}const q=n360(deg(Math.atan2(-S.x,-S.y)));S.hdg=S.bug=Math.round(q);M.minD=1e9;M.arm=true}
+  S.trail=[];S.lt=-9;lastUI=0;toast(`Aeronave reposicionada · ${dc(Math.hypot(S.x,S.y))} NM`,'info')}
+{const cv=$('#cMap');
+  cv.addEventListener('mousedown',e=>{const [px,py]=mapPt(e.clientX,e.clientY);if(dragStart(px,py))e.preventDefault()});
+  window.addEventListener('mousemove',e=>{if(S.drag){const [px,py]=mapPt(e.clientX,e.clientY);dragTo(px,py)}});
+  window.addEventListener('mouseup',dragEnd);
+  cv.addEventListener('touchstart',e=>{const t=e.touches[0],[px,py]=mapPt(t.clientX,t.clientY);if(e.touches.length===1&&dragStart(px,py))e.preventDefault()},{passive:false});
+  cv.addEventListener('touchmove',e=>{if(!S.drag)return;e.preventDefault();const t=e.touches[0],[px,py]=mapPt(t.clientX,t.clientY);dragTo(px,py)},{passive:false});
+  cv.addEventListener('touchend',dragEnd);cv.addEventListener('touchcancel',dragEnd);
+  cv.addEventListener('mousemove',e=>{if(S.drag)return;const [px,py]=mapPt(e.clientX,e.clientY);cv.style.cursor=nearAc(px,py)&&canDrag()?'grab':''});}
+const SPS=[1,2,4,8,16];$('#spR').oninput=e=>{S.sp=SPS[+e.target.value];$('#spV').textContent=S.sp+'×'};
 const togglePause=()=>{if(S.mis&&S.mis.done)return;S.run=!S.run;$('#pause').textContent=S.run?'Pausar':'Continuar'};
 $('#pause').onclick=togglePause;$('#newMis').onclick=newMission;
 const orbVis=()=>{$('#orbSel').hidden=!/hold|rnd/.test($('#misType').value)};$('#misType').addEventListener('change',orbVis);orbVis();
