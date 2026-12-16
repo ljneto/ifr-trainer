@@ -208,9 +208,9 @@ th{color:var(--mut);font-weight:500;font-size:14px}
     <div class="scroll"><table>
       <thead><tr><th>Entrada</th><th>Padrão · curvas à direita</th><th>Não padrão · curvas à esquerda</th></tr></thead>
       <tbody>
-        <tr><td><span class="sw" style="background:var(--acc)"></span>Direta</td><td>−110° a +70°</td><td>−70° a +110°</td></tr>
-        <tr><td><span class="sw" style="background:var(--sky)"></span>Paralela</td><td>+70° a +180°</td><td>−70° a −180°</td></tr>
-        <tr><td><span class="sw" style="background:var(--clay)"></span>Deslocada</td><td>−110° a −180°</td><td>+110° a +180°</td></tr>
+        <tr><td><span class="sw" style="background:var(--acc)"></span>Direta</td><td>−70° a +110°</td><td>−110° a +70°</td></tr>
+        <tr><td><span class="sw" style="background:var(--sky)"></span>Paralela</td><td>−70° a −180°</td><td>+70° a +180°</td></tr>
+        <tr><td><span class="sw" style="background:var(--clay)"></span>Deslocada</td><td>+110° a +180°</td><td>−110° a −180°</td></tr>
       </tbody>
     </table></div>
     <p class="lbl" style="margin-top:10px">Setores de 180° (direta), 110° (paralela) e 70° (deslocada), como no padrão ICAO (PANS-OPS, Doc 8168), que admite ±5° de tolerância nas fronteiras. Na deslocada, a perna sai 30° para o lado da espera em relação ao afastamento.</p>
@@ -304,11 +304,14 @@ function nav(px,py,obs){
 }
 function entry(inb,hdg,right){
   const t=n360(right?hdg-inb:inb-hdg);
-  const e=(t<=70||t>=250)?'direta':(t<=180?'paralela':'deslocada');
+  // t = proa − aproximação, medido para o lado da espera. Depois do bloqueio a aeronave fica
+  // no lado da espera quando 0<t<180. Deslocada: lado da espera, perto do afastamento (110–180).
+  // Paralela: lado oposto, perto do afastamento (180–290). Direta: o resto (290–110, 180°).
+  const e=(t<=110||t>=290)?'direta':(t<180?'deslocada':'paralela');
   const ok=new Set([e]);const near=b=>Math.abs(n180(t-b))<=5;
-  if(near(70)){ok.add('direta');ok.add('paralela')}
+  if(near(110)){ok.add('direta');ok.add('deslocada')}
   if(near(180)){ok.add('paralela');ok.add('deslocada')}
-  if(near(250)){ok.add('deslocada');ok.add('direta')}
+  if(near(290)){ok.add('paralela');ok.add('direta')}
   return {e,t,ok,rel:n180(hdg-inb)};
 }
 
@@ -425,7 +428,7 @@ const CARD=['norte','nordeste','leste','sudeste','sul','sudoeste','oeste','noroe
 const dirName=s=>s>0?'direita':'esquerda';
 // sorteia a proa com foco em paralela e deslocada (20% direta, 40% cada outra)
 function pickHdg(inb,right){const r=Math.random(),e=r<0.2?'direta':r<0.6?'paralela':'deslocada';
-  const t=e==='direta'?n360(ri(-21,13)*5):e==='paralela'?ri(15,36)*5:ri(37,49)*5;return n360(right?inb+t:inb-t)}
+  const t=e==='direta'?n360(ri(-13,21)*5):e==='paralela'?ri(37,57)*5:ri(23,36)*5;return n360(right?inb+t:inb-t)}
 function orbRight(v){return v==='r'?true:v==='l'?false:Math.random()<0.5}
 const orbName=r=>r?'padrão':'não padrão';
 const dc=v=>(Math.round(v*10)/10).toString().replace('.',',');
@@ -729,11 +732,11 @@ function drawHold(){
   const D=b=>[Math.sin(rad(b)),Math.cos(rad(b))],P=(E,N)=>[cx+E,cy-N];
   const showSec=!train||H.done||$('#hSec').checked;
   if(showSec){
-    const secs=right?[['deslocada',0,70],['direta',70,250],['paralela',250,360]]:[['paralela',0,110],['direta',110,290],['deslocada',290,360]];
+    const secs=right?[['paralela',0,110],['direta',110,290],['deslocada',290,360]]:[['deslocada',0,70],['direta',70,250],['paralela',250,360]];
     for(const [e,a,b] of secs){x.fillStyle=EC[e];x.globalAlpha=0.16;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,Rr,rad(inb+a-90),rad(inb+b-90));x.closePath();x.fill();x.globalAlpha=1;
       const m=inb+(a+b)/2,[u,v]=D(m);x.fillStyle=EC[e];x.font='600 17px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(EN[e],...P(u*Rr*0.8,v*Rr*0.8))}
     x.strokeStyle='rgba(255,255,255,.35)';x.setLineDash([5,5]);x.lineWidth=1;
-    for(const b of[inb,inb+(right?70:-70)]){const [u,v]=D(b);x.beginPath();x.moveTo(...P(-u*Rr,-v*Rr));x.lineTo(...P(u*Rr,v*Rr));x.stroke()}
+    for(const b of[inb,inb+(right?-70:70)]){const [u,v]=D(b);x.beginPath();x.moveTo(...P(-u*Rr,-v*Rr));x.lineTo(...P(u*Rr,v*Rr));x.stroke()}
     x.setLineDash([]);
   }
   x.strokeStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(cx,cy,Rr,0,7);x.stroke();
@@ -783,7 +786,7 @@ function newHold(){
 }
 function why(q){
   const r=entry(q.inb,q.hdg,q.right),s=q.right?1:-1,dir=q.right?'direita':'esquerda';
-  const rule=q.right?'Curvas à direita: direta de −110° a +70°, paralela de +70° a +180°, deslocada de −110° a −180°.':'Curvas à esquerda: direta de −70° a +110°, paralela de −70° a −180°, deslocada de +110° a +180°.';
+  const rule=q.right?'Curvas à direita: direta de −70° a +110°, paralela de −70° a −180°, deslocada de +110° a +180°.':'Curvas à esquerda: direta de −110° a +70°, paralela de +70° a +180°, deslocada de −110° a −180°.';
   const how={direta:`Após o bloqueio, curva pela ${dir} direto para o afastamento ${f3(q.inb+180)}°.`,
     paralela:`Após o bloqueio, proa ${f3(q.inb+180)}° pelo lado oposto à espera, depois curva de mais de 180° para o lado da espera, voltando ao fixo ou interceptando a aproximação.`,
     deslocada:`Após o bloqueio, proa ${f3(q.inb+180-30*s)}° (30° para o lado da espera), depois curva pela ${dir} para interceptar a aproximação ${f3(q.inb)}°.`}[r.e];
