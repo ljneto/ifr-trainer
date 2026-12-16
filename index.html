@@ -447,7 +447,7 @@ const dc=v=>(Math.round(v*10)/10).toString().replace('.',',');
 const bankStd=tas=>deg(Math.atan(tas*0.5144*rad(3)/9.81));
 const S=window.S0={x:8,y:0,hdg:270,bug:270,crs:0,tas:110,wDir:0,wSpd:0,t:0,trail:[],lt:-9,sp:1,run:true,map:true,showWind:false,rg:10,roll:0,bp1:true,bp2:true,stn:{type:'VOR',id:'TRN'},mis:null,gs:110,cr:{on:false,t:0},alt:3000,vs:0,vsA:0};
 const W=[[0,0],[5,10],[12,20],[22,35]];
-const CPL={hold:[['fix1','Bloqueio do fixo'],['turn1','Curva de entrada para o lado certo'],['entry','Procedimento de entrada'],['out1','Afastamento da entrada (~1 min)'],['inb1','Interceptou a aproximação (±10°)'],['fix2','Volta ao fixo'],['turnH','Curva no fixo pelo lado da espera'],['out2','1 min de afastamento desde o través'],['inb2','Aproximação final: média ≤ 5°'],['fix3','Bloqueio final']],
+const CPL={hold:[['fix1','Bloqueio do fixo'],['turn1','Curva de entrada para o lado certo'],['entry','Procedimento de entrada'],['out1','Afastamento da entrada (~1 min)'],['inb1','Interceptou a aproximação (±10° ou 0,25 NM)'],['fix2','Volta ao fixo'],['turnH','Curva no fixo pelo lado da espera'],['out2','1 min de afastamento desde o través'],['inb2','Aproximação final: média ≤ 5°'],['fix3','Bloqueio final']],
   ils:[['loc','Interceptou o localizador (±1 ponto)'],['gs','Capturou a rampa (±½ ponto)'],['locTrk','Localizador: 80% do tempo em meia escala'],['gsTrk','Rampa: 80% do tempo em ±1 ponto'],['da','Na DA: alinhado e na rampa']],
   arc:[['join','Entrou no arco no sentido certo (±0,5 NM)'],['trk','Manteve o arco: 80% do tempo em ±0,5 NM'],['end','Chegou à radial final']],
   icpt:[['int','Estabilizou no curso (≤ 2°)'],['trk','2 min de rastreio, 70% em ±2°']]};
@@ -513,12 +513,13 @@ function turns(M,dh,h0){
 }
 function holdStep(M,dt){
   const dist=Math.hypot(S.x,S.y),R=n360(deg(Math.atan2(S.x,S.y)));
+  if(M.np===0&&dist>=0.8)M.hApp=S.hdg;
   if(!M.arm&&dist>0.9)M.arm=true;
   if(M.arm&&dist<0.9){if(dist<M.minD)M.minD=dist;else if(dist>M.minD+0.04){M.arm=false;const md=M.minD;M.minD=1e9;passage(M,md);if(M.done)return}}
   if(M.ph==='in1'||M.ph==='in2'){
     const err=Math.abs(n180(R-M.I-180)),hok=Math.abs(n180(S.hdg-M.I))<40;
     if(dist>0.6){
-      if(!M.est){if(err<=10&&hok){M.estT+=dt;if(M.estT>=4){M.est=true;if(M.ph==='in1'){setCp('inb1',true,`${mmss(S.t-M.t0)} após o bloqueio`);toast('✓ Interceptou a aproximação','ok')}}}else M.estT=0}
+      if(!M.est){if((err<=10||(err<60&&dist*Math.sin(rad(err))<=0.25))&&hok){M.estT+=dt;if(M.estT>=4){M.est=true;if(M.ph==='in1'){setCp('inb1',true,`${mmss(S.t-M.t0)} após o bloqueio`);toast('✓ Interceptou a aproximação','ok')}}}else M.estT=0}
       if(M.est){M.eSum+=err*dt;M.eT+=dt}
     }
   }
@@ -528,8 +529,8 @@ function holdStep(M,dt){
 function passage(M,md){
   M.np++;const ok=md<=0.5,det=`a ${dc(md)} NM`;
   if(M.np===1){
-    M.h0=S.hdg;M.t0=S.t;M.exp=entry(M.I,S.hdg,M.right);M.ph='ent';M.leg1=null;
-    setCp('fix1',ok,`proa ${f3(S.hdg)}° · ${det}`);toast(`Bloqueio · proa ${f3(S.hdg)}°`,ok?'ok':'no');
+    M.h0=M.hApp??S.hdg;M.t0=S.t;M.exp=entry(M.I,M.h0,M.right);M.ph='ent';M.leg1=null;
+    setCp('fix1',ok,`proa de chegada ${f3(M.h0)}° · ${det}`);toast(`Bloqueio · proa de chegada ${f3(M.h0)}° → ${M.exp.e}`,ok?'ok':'no');
   }else if(M.np===2){
     if(M.ph==='ent'){setCp('turn1',false,'—');setCp('entry',false,`não identificada · prevista ${M.exp.e}`);setCp('out1',false,'—')}
     if(!M.est){const back=M.flown==='paralela'&&ok;setCp('inb1',back,back?'retornou direto ao fixo':'não estabilizou')}
@@ -562,10 +563,10 @@ function entryDone(M,t){
   if(dO<=-17||(L.dir===-s&&dO<-8)){if(t.dir===s)fl='deslocada'}
   else if(Math.abs(dO)<=35)fl=t.dir===s?'direta':'paralela';
   const ok=e.ok.has(fl);M.flown=fl;
-  setCp('entry',ok,fl==='indefinida'?`não identificada · prevista ${e.e}`:fl+(ok?'':` · prevista ${e.e}`));
+  setCp('entry',ok,(fl==='indefinida'?'não identificada':fl)+(ok?'':` · prevista ${[...e.ok].join(' ou ')} (proa ${f3(M.h0)}°)`)+` · perna ${f3(L.h)}°`);
   toast(`${ok?'✓':'✗'} Entrada ${fl}`,ok?'ok':'no');
-  let ed;if(e.e==='direta')ed=s;else{const tg=e.e==='paralela'?O:n360(O-30*s),dd=n180(tg-M.h0);ed=Math.abs(dd)<15?0:Math.sign(dd)}
-  setCp('turn1',ed===0||L.dir===ed,L.dir?`pela ${dirName(L.dir)}`:'sem curva');
+  const te=e.ok.has(fl)?fl:e.e;let ed;if(te==='direta')ed=s;else{const tg=te==='paralela'?O:n360(O-30*s),dd=n180(tg-M.h0);ed=Math.abs(dd)<15?0:Math.sign(dd)}
+  const t1=ed===0||L.dir===ed;setCp('turn1',t1,(L.dir?`pela ${dirName(L.dir)}`:'sem curva')+(t1?'':` · esperada pela ${dirName(ed)}`));
   const dur=t.start-(fl==='direta'?L.start:M.t0);setCp('out1',dur>=45&&dur<=80,mmss(dur));
   M.ph='in1';M.est=false;M.estT=0;M.eSum=0;M.eT=0;
 }
@@ -963,14 +964,13 @@ $('#exInb').oninput=explore;$('#exHdg').oninput=explore;
 $$('#exDir button').forEach(b=>b.onclick=()=>{H.ex.right=b.dataset.d==='r';$$('#exDir button').forEach(z=>z.classList.toggle('on',z===b));explore()});
 
 /* ---------- leitura rápida ---------- */
-const QT={rmiRad:'RMI · radial',rmiQdm:'RMI · proa para a estação',cdiQuad:'CDI · posição',hsiQuad:'HSI · posição',tts:'Tempo até a estação',dts:'Distância até a estação'};
+const QT={rmiRad:'RMI · radial',rmiQdm:'RMI · proa para a estação',cdiQuad:'CDI · posição',hsiQuad:'HSI · posição'};
 const Q={q:null,done:false,run:0};
 const dec=v=>(Math.round(v*10)/10).toString().replace('.',',');
 function opts(correct,cands,fmt){const set=[correct];for(const c of cands){if(set.length>=4)break;if(!set.some(v=>fmt(v)===fmt(c)))set.push(c)}return shuffle(set).map(v=>({v,t:fmt(v),ok:fmt(v)===fmt(correct)}))}
 function newQ(){
   const t=pick(Object.keys(QT)),q={t};Q.q=q;Q.done=false;
   $('#qType').textContent=QT[t];$('#qFb').innerHTML='';$('#qOpts').className='';
-  $('#qBoard').classList.toggle('calc',t==='tts'||t==='dts');
   if(t==='rmiRad'||t==='rmiQdm'){
     q.hdg=ri(0,71)*5;q.R=ri(0,71)*5;q.qdm=n360(q.R+180);const rel=n360(q.qdm-q.hdg);
     if(t==='rmiRad'){$('#qText').textContent='Em qual radial você está?';q.o=opts(q.R,shuffle([q.qdm,rel,n360(q.R+90),n360(q.R-90),n360(q.R+30)]),f3);
@@ -985,14 +985,6 @@ function newQ(){
     $('#qText').textContent=`OBS em ${f3(q.C)}. Toque no quadrante onde está a aeronave (mapa com o norte para cima).`;
     const side=q.dev>0?'direita':'esquerda',you=q.dev>0?'esquerda':'direita';
     q.why=`${q.flag} com OBS ${f3(q.C)}: você está do lado ${q.flag==='FROM'?'do curso '+f3(q.C)+' (afastamento)':'da radial '+f3(q.C+180)+' (aproximação)'}. Agulha à ${side} → o curso está à sua ${side}, então você está à ${you} da linha, olhando no sentido do OBS. Radial real: ${f3(q.R)}.`+(t==='cdiQuad'?' A proa não muda a leitura do CDI.':'');
-  }else if(t==='tts'){
-    const X=pick([5,10,15,20]),Y=pick([1,1.5,2,2.5,3,4,5]),a=60*Y/X;
-    $('#qText').textContent='Quanto tempo até a estação?';$('#qCalc').textContent=`Voando perpendicular à radial, o RMI variou ${X}° em ${dec(Y)} min`;
-    q.o=opts(a,shuffle([a*2,a/2,a+5,X*Y]),v=>dec(v)+' min');q.why=`Tempo (min) = 60 × minutos ÷ graus = 60 × ${dec(Y)} ÷ ${X} = ${dec(a)} min.`;
-  }else{
-    const tas=pick([90,100,110,120,130]),X=pick([5,10,15,20]),Y=pick([1,2,3,4]),a=tas*Y/X;
-    $('#qText').textContent='Qual a distância até a estação?';$('#qCalc').textContent=`TAS ${tas} kt, perpendicular à radial, o RMI variou ${X}° em ${Y} min`;
-    q.o=opts(a,shuffle([a*2,a/2,tas*Y/60,a+10]),v=>dec(v)+' NM');q.why=`Distância (NM) = TAS × minutos ÷ graus = ${tas} × ${Y} ÷ ${X} = ${dec(a)} NM.`;
   }
   renderQOpts();drawQ();
 }
