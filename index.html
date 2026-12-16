@@ -81,6 +81,7 @@ nav a.on{color:var(--ink);border-color:var(--acc)}
 .skeys{display:flex;gap:3px;padding-top:3px}
 .skeys button{flex:1;min-height:34px;font-size:13px;padding:0 4px;background:#14161a;border-color:#2e3237;border-radius:6px}
 .skeys button.off{color:#6b7178}
+.skeys button.run{color:#f5c443;border-color:#6a5a2a}
 .kw{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mut);font-size:12px;text-align:center}
 .kw span{max-width:84px;line-height:1.25}
 .kw b{font:600 16px "Barlow Condensed",sans-serif;color:var(--ink)}
@@ -124,13 +125,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
       <div class="aspen">
         <div class="kw l"><b>CRS</b><div class="knob" id="kCrs" tabindex="0" role="slider" aria-label="Knob de curso (CRS)" aria-valuemin="1" aria-valuemax="360"><div class="rot"><i></i></div></div><span>2 toques: sync</span></div>
         <div class="scr" id="sADI"><canvas id="cADI"></canvas></div>
-        <div class="scr" id="sHSI"><canvas id="cHSI"></canvas><div class="skeys"><button id="bBp1">◇ VOR1</button><button id="bBp2">◇◇ ADF</button></div></div>
+        <div class="scr" id="sHSI"><canvas id="cHSI"></canvas><div class="skeys"><button id="bBp1">◇ VOR1</button><button id="bBp2">◇◇ ADF</button><button id="bCr" aria-label="Cronômetro">⏱ Iniciar</button></div></div>
         <div class="kw r"><b>HDG</b><div class="knob" id="kHdg" tabindex="0" role="slider" aria-label="Knob de proa (HDG)" aria-valuemin="1" aria-valuemax="360"><div class="rot"><i></i></div></div><span>2 toques: sync</span></div>
       </div>
       <div class="cps" id="cps"></div>
       <div id="result" hidden></div>
       <div class="ctl">
-        <div><p class="lbl">Missão</p><div class="row"><select id="misType" aria-label="Tipo de missão"><option value="hold">Espera (VOR ou NDB)</option><option value="from">Radial afastando</option><option value="to">Curso aproximando</option><option value="rnd">Aleatória</option></select><button class="pri" id="newMis">Nova missão</button></div>
+        <div><p class="lbl">Missão</p><div class="row"><select id="misType" aria-label="Tipo de missão"><option value="hold">Espera (VOR ou NDB)</option><option value="from">Radial afastando</option><option value="to">Curso aproximando</option><option value="arc">Arco DME</option><option value="rnd">Aleatória</option></select><button class="pri" id="newMis">Nova missão</button></div>
           <select id="orbSel" aria-label="Tipo de órbita" style="margin-top:8px;width:100%;max-width:100%"><option value="mix">Órbitas: padrão e não padrão</option><option value="r">Só padrão (direita)</option><option value="l">Só não padrão (esquerda)</option></select></div>
         <div><p class="lbl">Tempo</p><div class="row seg" id="spSeg"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button><button data-s="8">8×</button><button id="pause">Pausar</button></div></div>
         <div><p class="lbl">Vento na próxima missão</p><select id="wind" aria-label="Vento"><option value="0">Calmo</option><option value="1" selected>Fraco (5–10 kt)</option><option value="2">Moderado (12–20 kt)</option><option value="3">Forte (22–35 kt)</option></select>
@@ -138,7 +139,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
         <div><p class="lbl">TAS <b id="tasVal">110</b> kt</p><input type="range" id="tas" min="60" max="150" step="5" value="110" aria-label="TAS">
           <label class="ck"><input type="checkbox" id="mapOn" checked> Mostrar mapa</label></div>
       </div>
-      <p class="keys">Arraste em círculo sobre o knob, use a roda do mouse ou as setas (← → HDG, ↑ ↓ CRS, Shift = 10°). Espaço pausa · N nova missão.</p>
+      <p class="keys">Arraste em círculo sobre o knob, use a roda do mouse ou as setas (← → HDG, ↑ ↓ CRS, Shift = 10°). Espaço pausa · N nova missão · C cronômetro (inicia, para, zera).</p>
     </div>
   </div>
 </div></section>
@@ -437,19 +438,20 @@ function orbRight(v){return v==='r'?true:v==='l'?false:Math.random()<0.5}
 const orbName=r=>r?'padrão':'não padrão';
 const dc=v=>(Math.round(v*10)/10).toString().replace('.',',');
 const bankStd=tas=>deg(Math.atan(tas*0.5144*rad(3)/9.81));
-const S=window.S0={x:8,y:0,hdg:270,bug:270,crs:0,tas:110,wDir:0,wSpd:0,t:0,trail:[],lt:-9,sp:1,run:true,map:true,showWind:false,rg:10,roll:0,bp1:true,bp2:true,stn:{type:'VOR',id:'TRN'},mis:null,gs:110};
+const S=window.S0={x:8,y:0,hdg:270,bug:270,crs:0,tas:110,wDir:0,wSpd:0,t:0,trail:[],lt:-9,sp:1,run:true,map:true,showWind:false,rg:10,roll:0,bp1:true,bp2:true,stn:{type:'VOR',id:'TRN'},mis:null,gs:110,cr:{on:false,t:0}};
 const W=[[0,0],[5,10],[12,20],[22,35]];
 const CPL={hold:[['fix1','Bloqueio do fixo'],['turn1','Curva de entrada para o lado certo'],['entry','Procedimento de entrada'],['out1','Afastamento da entrada (~1 min)'],['inb1','Interceptou a aproximação (±10°)'],['fix2','Volta ao fixo'],['turnH','Curva no fixo pelo lado da espera'],['out2','1 min de afastamento desde o través'],['inb2','Aproximação final: média ≤ 5°'],['fix3','Bloqueio final']],
+  arc:[['join','Entrou no arco no sentido certo (±0,5 NM)'],['trk','Manteve o arco: 80% do tempo em ±0,5 NM'],['end','Chegou à radial final']],
   icpt:[['int','Estabilizou no curso (≤ 2°)'],['trk','2 min de rastreio, 70% em ±2°']]};
-const PH={app:'voando para o fixo',ent:'entrada',in1:'interceptando a aproximação',lap:'volta no padrão',in2:'aproximação final',int:'interceptando',eval:'avaliando o rastreio'};
+const PH={join:'entrando no arco',arc:'no arco',app:'voando para o fixo',ent:'entrada',in1:'interceptando a aproximação',lap:'volta no padrão',in2:'aproximação final',int:'interceptando',eval:'avaliando o rastreio'};
 function toast(msg,k){const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=msg;const box=$('#toasts');box.append(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),3800)}
 function renderCps(){const M=S.mis;if(!M)return;$('#cps').innerHTML=`<p class="lbl">Avaliação</p><ol>${M.cps.map(c=>`<li><span class="ic ${c.ok==null?'pd':c.ok?'ok':'no'}">${c.ok==null?'•':c.ok?'✓':'✗'}</span><span>${c.l}</span><span>${c.det}</span></li>`).join('')}</ol>`}
 function setCp(k,ok,det){const c=S.mis.cps.find(c=>c.k===k);if(!c||c.ok!=null)return;c.ok=ok;c.det=det||'';renderCps()}
 
 function newMission(){
-  const typ=$('#misType').value,kind=typ==='rnd'?pick(['hold','hold','from','to']):typ;
+  const typ=$('#misType').value,kind=typ==='rnd'?pick(['hold','hold','arc','from','to']):typ;
   const lv=W[+$('#wind').value];S.wSpd=lv[1]?Math.round(rnd(lv[0],lv[1])):0;S.wDir=ri(0,35)*10;
-  S.t=0;S.trail=[];S.lt=-9;S.run=true;S.roll=0;S.crs=ri(0,35)*10;
+  S.t=0;S.trail=[];S.lt=-9;S.run=true;S.roll=0;S.crs=ri(0,35)*10;S.cr={on:false,t:0};
   $('#result').hidden=true;$('#toasts').innerHTML='';$('#pause').textContent='Pausar';
   if(kind==='hold'){
     const I=ri(0,71)*5,right=orbRight($('#orbSel').value),s=right?1:-1,ndb=Math.random()<0.5,b=n360(I+180);
@@ -459,6 +461,12 @@ function newMission(){
     const side=CARD[Math.round(b/45)%8],dir=dirName(s);
     $('#clrTxt').textContent=`Espera no ${S.stn.type} ${S.stn.id}: curso de aproximação ${f3(I)}°, afastamento ${f3(b)}°, curvas pela ${dir} (${orbName(right)}).`;
     $('#clrSub').textContent='Voe direto ao fixo, faça a entrada correta e complete uma volta no padrão (pernas de 1 min). Avaliado no final.';
+  }else if(kind==='arc'){
+    S.stn={type:'VOR',id:'TRN'};const D=ri(7,15),s=pick([1,-1]),R1=ri(0,71)*5,span=ri(6,12)*10,R2=n360(R1+s*span),out=Math.random()<0.5;
+    const d0=out?Math.max(2,D-rnd(4,5)):D+rnd(4,6);S.x=d0*Math.sin(rad(R1));S.y=d0*Math.cos(rad(R1));S.hdg=S.bug=n360(out?R1:R1+180);
+    S.mis={kind:'arc',D,s,R1,R2,span,ph:'join',tEval:0,sum:0,inT:0,max:0,cps:CPL.arc.map(([k,l])=>({k,l,ok:null,det:''}))};
+    $('#clrTxt').textContent=`Arco de ${D} DME do VOR TRN, sentido ${s>0?'horário':'anti-horário'}, da radial ${f3(R1)} até a radial ${f3(R2)}.`;
+    $('#clrSub').textContent=`Você está na radial ${f3(R1)}, ${out?'afastando':'aproximando'}. Antecipe a curva cerca de 0,5 NM antes do arco, mantenha ±0,5 NM (ponteiro de rumo perto da ponta da asa) e termine na radial ${f3(R2)}.`;
   }else{
     S.stn={type:'VOR',id:'TRN'};const Cc=ri(0,71)*5,to=kind==='to';let R0,d0;
     if(!to){R0=n360(Cc+pick([-1,1])*rnd(25,110));d0=rnd(6,14)}else{R0=n360(Cc+180+pick([-1,1])*rnd(25,80));d0=rnd(14,22)}
@@ -475,8 +483,8 @@ function step(dt){
   const vx=S.tas*Math.sin(rad(S.hdg))+S.wSpd*Math.sin(rad(S.wDir+180)),vy=S.tas*Math.cos(rad(S.hdg))+S.wSpd*Math.cos(rad(S.wDir+180));
   S.x+=vx*dt/3600;S.y+=vy*dt/3600;S.gs=Math.hypot(vx,vy);
   const M=S.mis;
-  if(M&&!M.done){if(M.kind==='hold'){turns(M,dh,h0);holdStep(M,dt)}else icptStep(M,dt)}
-  S.t+=dt;
+  if(M&&!M.done){if(M.kind==='hold'){turns(M,dh,h0);holdStep(M,dt)}else if(M.kind==='arc')arcStep(M,dt);else icptStep(M,dt)}
+  S.t+=dt;if(S.cr.on)S.cr.t+=dt;
   if(S.t-S.lt>=2){S.trail.push([S.x,S.y]);S.lt=S.t;if(S.trail.length>1200)S.trail.shift()}
 }
 function turns(M,dh,h0){
@@ -545,6 +553,22 @@ function entryDone(M,t){
   const dur=t.start-(fl==='direta'?L.start:M.t0);setCp('out1',dur>=45&&dur<=80,mmss(dur));
   M.ph='in1';M.est=false;M.estT=0;M.eSum=0;M.eT=0;
 }
+function arcStep(M,dt){
+  const dist=Math.hypot(S.x,S.y),R=n360(deg(Math.atan2(S.x,S.y))),err=dist-M.D,tan=n360(R+90*M.s),prog=n180(R-M.R1)*M.s;
+  if(M.ph==='join'){
+    if(Math.abs(err)<=0.5&&Math.abs(n180(S.hdg-tan))<=35){M.ph='arc';M.joinT=S.t;setCp('join',true,`${mmss(S.t)} · ${dc(dist)} NM`);toast('✓ No arco: avaliando','ok')}
+    else if(Math.abs(err)<=0.5&&Math.abs(n180(S.hdg-tan-180))<=35&&!M.warn){M.warn=true;toast('Sentido errado no arco','no')}
+    else if(S.t>600||Math.abs(err)>12){setCp('join',false,'não entrou no arco');finishMission(true)}
+    return;
+  }
+  M.tEval+=dt;M.sum+=Math.abs(err)*dt;if(Math.abs(err)<=0.5)M.inT+=dt;M.max=Math.max(M.max,Math.abs(err));
+  const done=n180(R-M.R2)*M.s>=0&&prog>0;
+  if(done||prog<-20||Math.abs(err)>5||S.t>1800){
+    M.avg=M.sum/Math.max(1,M.tEval);M.pct=M.inT/Math.max(1,M.tEval)*100;
+    setCp('trk',M.pct>=80,`média ${dc(M.avg)} NM · máx ${dc(M.max)} NM · ${Math.round(M.pct)}% em ±0,5`);
+    setCp('end',done,done?`radial ${f3(M.R2)} · ${mmss(S.t)}`:'não chegou');finishMission(!done);
+  }
+}
 function icptStep(M,dt){
   const dist=Math.hypot(S.x,S.y),R=n360(deg(Math.atan2(S.x,S.y))),err=Math.abs(n180(M.to?R-M.C-180:R-M.C));
   if(M.ph==='int'){
@@ -562,11 +586,16 @@ function finishMission(fail){
   if(M.kind==='hold'){
     const n=M.cps.filter(c=>c.ok).length;score=Math.round(n/M.cps.length*100);g=score>=90?'A':score>=70?'B':'C';
     head=fail?'Missão encerrada':`Nota ${g} · ${n} de ${M.cps.length} itens`;
-    sub=(fail?'Tempo esgotado ou aeronave longe demais do fixo. ':'')+`Vento real ${w} kt.`+(M.avg!=null?` Desvio médio na aproximação final: ${dc(M.avg)}°.`:'');
-  }else if(fail){g='—';score=null;head='Não estabilizou';sub=`Em ${mmss(S.t)} a aeronave não entrou a menos de 2° do curso. Vento real ${w} kt.`}
-  else{score=Math.round(M.pct);g=M.avg<=1&&M.pct>=90?'A':M.avg<=2&&M.pct>=70?'B':'C';head=`Nota ${g}`;sub=`Desvio médio ${dc(M.avg)}°, máximo ${dc(M.max)}°, ${score}% do tempo em ±2°. Vento real ${w} kt.`}
+    sub=(fail?'Tempo esgotado ou aeronave longe demais do fixo. ':'')+`Vento real ${S.wSpd?w+" kt":"calmo"}.`+(M.avg!=null?` Desvio médio na aproximação final: ${dc(M.avg)}°.`:'');
+  }else if(M.kind==='arc'){
+    const n=M.cps.filter(c=>c.ok).length;score=M.pct!=null?Math.round(M.pct):null;
+    g=fail||M.pct==null?'—':M.avg<=0.2&&M.pct>=90?'A':M.avg<=0.4&&M.pct>=80?'B':'C';
+    head=fail?'Missão encerrada':`Nota ${g} · ${n} de ${M.cps.length} itens`;
+    sub=(M.avg!=null?`Desvio médio do arco ${dc(M.avg)} NM, máximo ${dc(M.max)} NM, ${Math.round(M.pct)}% do tempo em ±0,5 NM. `:'Não entrou no arco. ')+`Vento real ${S.wSpd?w+" kt":"calmo"}.`;
+  }else if(fail){g='—';score=null;head='Não estabilizou';sub=`Em ${mmss(S.t)} a aeronave não entrou a menos de 2° do curso. Vento real ${S.wSpd?w+" kt":"calmo"}.`}
+  else{score=Math.round(M.pct);g=M.avg<=1&&M.pct>=90?'A':M.avg<=2&&M.pct>=70?'B':'C';head=`Nota ${g}`;sub=`Desvio médio ${dc(M.avg)}°, máximo ${dc(M.max)}°, ${score}% do tempo em ±2°. Vento real ${S.wSpd?w+" kt":"calmo"}.`}
   DB.sim.unshift({d:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
-    task:M.kind==='hold'?`Espera ${S.stn.type} ${f3(M.I)} ${M.right?'dir.':'esq.'}`:(M.to?'Curso ':'Radial ')+f3(M.C)+(M.to?' TO':' FROM'),w,avg:M.avg??null,pct:score,g});
+    task:M.kind==='hold'?`Espera ${S.stn.type} ${f3(M.I)} ${M.right?'dir.':'esq.'}`:M.kind==='arc'?`Arco ${M.D} DME R${f3(M.R1)}→R${f3(M.R2)}${M.avg!=null?' · '+dc(M.avg)+' NM':''}`:(M.to?'Curso ':'Radial ')+f3(M.C)+(M.to?' TO':' FROM'),w,avg:M.kind==='arc'?null:M.avg??null,pct:score,g});
   DB.sim=DB.sim.slice(0,100);save();
   $('#result').innerHTML=`<h3>${head}</h3><p>${sub}</p><div class="row"><button class="pri" id="rNew">Nova missão</button><button id="rMap">Ver trajetória</button></div>`;
   $('#result').hidden=false;$('#rNew').onclick=newMission;$('#rMap').onclick=()=>setMap(true);
@@ -582,7 +611,7 @@ function drawMap(){
   const p=prep($('#cMap'));if(!p)return;const {x,w,h}=p;
   x.fillStyle='#0f1922';x.fillRect(0,0,w,h);
   const M=S.mis,hold=M&&M.kind==='hold',dist=Math.hypot(S.x,S.y);
-  const want=[3,4,6,8,10,15,20,30,40,60,80].find(v=>v>=Math.max(dist*1.15,hold?3.4:5))||80;S.rg+=(want-S.rg)*0.04;
+  const arc=M&&M.kind==='arc',want=[3,4,6,8,10,15,20,30,40,60,80].find(v=>v>=Math.max(dist*1.15,hold?3.4:arc?M.D*1.25:5))||80;S.rg+=(want-S.rg)*0.04;
   const k=(Math.min(w,h)/2-18)/S.rg,cx=w/2,cy=h/2,P=(E,N)=>[cx+E*k,cy-N*k],D=b=>[Math.sin(rad(b)),Math.cos(rad(b))];
   const gs=S.rg>25?10:S.rg>8?2:1;x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=1;
   for(let v=-Math.ceil(S.rg*1.5/gs)*gs;v<=S.rg*1.5;v+=gs){x.beginPath();x.moveTo(...P(v,-S.rg*2));x.lineTo(...P(v,S.rg*2));x.moveTo(...P(-S.rg*2,v));x.lineTo(...P(S.rg*2,v));x.stroke()}
@@ -595,6 +624,11 @@ function drawMap(){
     for(let i=0;i<=30;i++){const t=Math.PI*i/30,c0=[A[0]+s*rx*r,A[1]+s*ry*r];pts.push([c0[0]+(s*rx*Math.cos(t)-ux*Math.sin(t))*r,c0[1]+(s*ry*Math.cos(t)-uy*Math.sin(t))*r])}
     x.strokeStyle='rgba(215,228,240,.55)';x.lineWidth=1.6;x.beginPath();pts.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(q[0],q[1])));x.stroke();
     const [mx,my]=P(-ux*L*0.5,-uy*L*0.5);x.save();x.translate(mx,my);x.rotate(rad(M.I));x.fillStyle='rgba(215,228,240,.8)';x.beginPath();x.moveTo(0,-7);x.lineTo(-5,5);x.lineTo(5,5);x.closePath();x.fill();x.restore();
+  }else if(arc){
+    const a0=Math.min(M.R1,M.R1+M.s*M.span),a1=a0+M.span;x.strokeStyle=C.mag;x.lineWidth=3;x.beginPath();x.arc(cx,cy,M.D*k,rad(a0-90),rad(a1-90));x.stroke();
+    x.strokeStyle='rgba(255,79,216,.45)';x.lineWidth=1.5;x.setLineDash([4,6]);for(const b of[M.R1,M.R2]){const [u,v]=D(b);x.beginPath();x.moveTo(cx,cy);x.lineTo(...P(u*(M.D+3),v*(M.D+3)));x.stroke()}x.setLineDash([]);
+    x.fillStyle=C.mag;x.font='600 13px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';for(const b of[M.R1,M.R2]){const [u,v]=D(b);x.fillText('R'+f3(b),...P(u*(M.D+3.8),v*(M.D+3.8)))}
+    {const am=M.R1+M.s*M.span/2,[u,v]=D(am),[ax2,ay2]=P(u*M.D,v*M.D);x.save();x.translate(ax2,ay2);x.rotate(rad(am+90*M.s));x.beginPath();x.moveTo(0,-8);x.lineTo(-6,5);x.lineTo(6,5);x.closePath();x.fill();x.restore()}
   }else if(M){
     const b=M.to?M.C+180:M.C,[u,v]=D(b);x.strokeStyle=C.mag;x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);x.lineTo(...P(u*big,v*big));x.stroke();
     for(const f of[0.35,0.7]){const [ax,ay]=P(u*S.rg*f,v*S.rg*f);x.save();x.translate(ax,ay);x.rotate(rad(M.C));x.fillStyle=C.mag;x.beginPath();x.moveTo(0,-8);x.lineTo(-6,5);x.lineTo(6,5);x.closePath();x.fill();x.restore()}
@@ -666,8 +700,10 @@ function drawAHSI(cv,n,S=window.S0){
   const m=w*0.035,l1=Math.max(10,w*0.05),l2=Math.max(12,w*0.068);x.textBaseline='top';
   x.textAlign='left';x.fillStyle=C.cyan;x.font=F(l1);x.fillText('HDG',m,m);x.font=F(l2);x.fillText(f3(S.bug),m,m+l1);
   x.textAlign='right';x.fillStyle=C.grn;x.font=F(l1);x.fillText('CRS · VOR1',w-m,m);x.font=F(l2);x.fillText(f3(S.crs),w-m,m+l1);
+  {const y=m+l1+l2+l1*0.6;x.textAlign='left';x.fillStyle='#ffffff';x.font=F(l1);x.fillText('DME',m,y);x.font=F(l2);x.fillText(vorOK?n.dist.toFixed(1).replace('.',',')+' NM':'---',m,y+l1)}
+  if(S.cr&&(S.cr.on||S.cr.t>0)){const y=m+l1+l2+l1*0.6;x.textAlign='right';x.fillStyle=S.cr.on?C.sym:'#cfd3d8';x.font=F(l1);x.fillText(S.cr.on?'CRONO ▶':'CRONO ■',w-m,y);x.font=F(l2);x.fillText(mmss(S.cr.t),w-m,y+l1)}
   x.textBaseline='bottom';x.font=F(l1);
-  x.textAlign='left';x.fillStyle=S.bp1?C.cyan:'#6b7178';x.fillText(S.bp1?'◇ VOR1':'◇ OFF',m,h-m-l1);x.fillText(S.bp1?(vorOK?`${S.stn.id} ${dc(n.dist)} NM`:'sem sinal'):'',m,h-m);
+  x.textAlign='left';x.fillStyle=S.bp1?C.cyan:'#6b7178';x.fillText(S.bp1?'◇ VOR1':'◇ OFF',m,h-m-l1);x.fillText(S.bp1?(vorOK?S.stn.id:'sem sinal'):'',m,h-m);
   x.textAlign='right';x.fillStyle=S.bp2?'#ffffff':'#6b7178';x.fillText(S.bp2?'◇◇ ADF':'◇◇ OFF',w-m,h-m-l1);x.fillText(S.bp2?(adfOK?S.stn.id:'sem sinal'):'',w-m,h-m);
 }
 function drawSim(){const n=nav(S.x,S.y,S.crs);drawADI($('#cADI'));drawAHSI($('#cHSI'),n);if(S.map)drawMap();return n}
@@ -677,7 +713,7 @@ function ui(n){
   if(S.stn.type==='VOR')ch.splice(3,0,['DME',dc(n.dist)+' NM']);
   $('#chips').innerHTML=ch.map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('');
   const M=S.mis;$('#status').textContent=!M?'—':M.done?'concluída':PH[M.ph]||'';
-  $('#kCrs').setAttribute('aria-valuenow',Math.round(S.crs)||360);$('#kHdg').setAttribute('aria-valuenow',Math.round(S.bug)||360);
+  crUI();$('#kCrs').setAttribute('aria-valuenow',Math.round(S.crs)||360);$('#kHdg').setAttribute('aria-valuenow',Math.round(S.bug)||360);
 }
 let prev=performance.now(),cur='sim';
 function loop(now){
@@ -706,11 +742,16 @@ function knob(el,turn,push){
 const turnCrs=d=>{S.crs=n360(Math.round(S.crs)+d);lastUI=0},turnHdg=d=>{S.bug=n360(Math.round(S.bug)+d);lastUI=0};
 const spinC=knob($('#kCrs'),turnCrs,()=>{S.crs=Math.round(nav(S.x,S.y,S.crs).qdm);lastUI=0;toast(`CRS sincronizado: ${f3(S.crs)}`,'info')});
 const spinH=knob($('#kHdg'),turnHdg,()=>{S.bug=Math.round(S.hdg);lastUI=0;toast(`HDG sincronizado: ${f3(S.bug)}`,'info')});
+// cronômetro (tempo do simulador): toque inicia, toque para, toque zera
+function crTap(){const c=S.cr;if(c.on)c.on=false;else if(c.t>0)c.t=0;else c.on=true;crUI()}
+function crUI(){const c=S.cr;$('#bCr').textContent=c.on?`⏱ ${mmss(c.t)} ■`:c.t>0?`⏱ ${mmss(c.t)} ↺`:'⏱ Iniciar';$('#bCr').classList.toggle('run',c.on)}
+$('#bCr').onclick=crTap;
 $('#bBp1').onclick=()=>{S.bp1=!S.bp1;$('#bBp1').classList.toggle('off',!S.bp1)};
 $('#bBp2').onclick=()=>{S.bp2=!S.bp2;$('#bBp2').classList.toggle('off',!S.bp2)};
 $$('#spSeg [data-s]').forEach(b=>b.onclick=()=>{S.sp=+b.dataset.s;$$('#spSeg [data-s]').forEach(z=>z.classList.toggle('on',z===b))});
 const togglePause=()=>{if(S.mis&&S.mis.done)return;S.run=!S.run;$('#pause').textContent=S.run?'Pausar':'Continuar'};
 $('#pause').onclick=togglePause;$('#newMis').onclick=newMission;
+const orbVis=()=>{$('#orbSel').hidden=!/hold|rnd/.test($('#misType').value)};$('#misType').addEventListener('change',orbVis);orbVis();
 $('#mapOn').onchange=e=>setMap(e.target.checked);$('#mapShow').onclick=()=>setMap(true);
 $('#showWind').onchange=e=>{S.showWind=e.target.checked};
 $('#tas').oninput=e=>{S.tas=+e.target.value;$('#tasVal').textContent=S.tas};
@@ -719,7 +760,7 @@ document.addEventListener('keydown',e=>{
   const m=e.shiftKey?10:1,k=e.key;
   if(k==='ArrowLeft'){turnHdg(-m);spinH(-m*7.5)}else if(k==='ArrowRight'){turnHdg(m);spinH(m*7.5)}
   else if(k==='ArrowUp'){turnCrs(m);spinC(m*7.5)}else if(k==='ArrowDown'){turnCrs(-m);spinC(-m*7.5)}
-  else if(k===' '){if(e.target.tagName==='BUTTON')return;togglePause()}else if(k==='n'||k==='N')newMission();else return;
+  else if(k===' '){if(e.target.tagName==='BUTTON')return;togglePause()}else if(k==='n'||k==='N')newMission();else if(k==='c'||k==='C')crTap();else return;
   e.preventDefault();
 });
 
