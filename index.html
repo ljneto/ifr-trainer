@@ -73,7 +73,7 @@ nav a.on{color:var(--ink);border-color:var(--acc)}
 .toast.ok{border-color:var(--acc)}.toast.no{border-color:var(--bad)}.toast.info{border-color:var(--sky)}
 .aspen{display:grid;gap:12px;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"kl adi hsi kr";align-items:center;background:linear-gradient(#36393d,#1d1f22);border:1px solid #474b50;border-radius:22px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35)}
 @media(max-width:640px){.aspen{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"hsi hsi hsi" "kl adi kr";padding:8px;gap:8px;border-radius:16px}#sADI{max-width:150px;justify-self:center;width:100%}.aspen .kw span{display:none}
-.fgrid{gap:10px}.g-pan{display:contents}.g-clr{order:1}.aspen{order:2}.g-map{order:3}.cps{order:4;margin-top:0}#result{order:4;margin-top:0}.spd{order:2;margin-top:0;padding:6px 10px;gap:10px}.vsbar{order:2;margin-top:0;padding:8px 10px;gap:12px}.vsbar .knob{width:58px;height:58px}.vsr b{font-size:22px}.ctl{order:5;margin-top:0}.g-pan>.keys{order:6}
+.fgrid{gap:10px}.g-pan{display:contents}.g-clr{order:1}.aspen{order:2}.g-map{order:3}.cps{order:4;margin-top:0}#result{order:4;margin-top:0}.spd{order:2;margin-top:0;padding:6px 10px;gap:10px}.prof{order:2;margin-top:0}.prof canvas{height:100px}.vsbar{order:2;margin-top:0;padding:8px 10px;gap:12px}.vsbar .knob{width:58px;height:58px}.vsr b{font-size:22px}.ctl{order:5;margin-top:0}.g-pan>.keys{order:6}
 .clr{padding:10px 12px;margin-bottom:6px}.clr h2{font-size:19px;margin:4px 0}.clr #clrSub{display:none}.chips{margin-bottom:0;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips span{flex:none}.chips span{padding:2px 9px;font-size:12px}.chips b{font-size:13px;margin-left:4px}}
 .scr{background:#000;border-radius:10px;padding:3px;box-shadow:inset 0 0 0 2px #0a0a0a,0 0 0 1px #4a4e53}
 .scr canvas{width:100%;aspect-ratio:1;display:block;border-radius:7px}
@@ -116,6 +116,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 .spd .lbl{margin:0}.spd b{font:600 22px "Barlow Condensed",sans-serif;text-align:right}.spd button{min-height:40px;padding:0 14px}
 .vsbar{display:flex;gap:18px;align-items:center;margin-top:12px;background:var(--card);border-radius:14px;padding:10px 14px}.vsbar[hidden]{display:none}
 .vsbar .knob{width:66px;height:66px}.vsr p{margin:0}.vsr b{font:600 26px "Barlow Condensed",sans-serif;display:block;line-height:1.1}
+.prof{margin-top:10px}.prof canvas{display:block;width:100%;height:118px;border-radius:12px;background:#0f1922}
+#result .tip{background:rgba(245,196,67,.1);border-left:3px solid #f5c443;border-radius:8px;padding:8px 12px;margin:8px 0}
+#result .leg{font-size:13px;color:var(--mut);margin:6px 0 10px}#result .leg i{font-style:normal;font-weight:700}
 .mapwrap .hint{position:absolute;right:10px;bottom:8px;text-align:right;margin:0;font-size:12px;color:rgba(207,230,245,.7);pointer-events:none}
 </style>
 <section id="v-sim" class="view band"><div class="wrap">
@@ -138,6 +141,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
       </div>
       <div class="vsbar" id="vsBar" hidden><div class="kw"><b>VS</b><div class="knob" id="kVs" tabindex="0" role="slider" aria-label="Knob de razão vertical (VS)" aria-valuemin="-1500" aria-valuemax="1000"><div class="rot"><i></i></div></div><span>2 toques: nível</span></div>
         <div class="vsr"><p class="lbl">Razão vertical</p><b id="vsV">0 ft/min</b><p class="lbl" id="vsHint"></p></div><div class="vsr"><p class="lbl">Altitude</p><b id="altV">—</b><p class="lbl">DA 200 ft</p></div></div>
+      <div class="prof" id="profBox" hidden><canvas id="cProf" aria-label="Perfil vertical da aproximação"></canvas></div>
       <div class="spd"><span class="lbl">Velocidade</span><input type="range" id="spR" min="0" max="4" step="1" value="0" aria-label="Velocidade da simulação"><b id="spV">1×</b><button id="pause">Pausar</button></div>
       <div class="cps" id="cps"></div>
       <div id="result" hidden></div>
@@ -147,9 +151,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
         <div><p class="lbl">Vento na próxima missão</p><select id="wind" aria-label="Vento"><option value="0">Calmo</option><option value="1" selected>Fraco (5–10 kt)</option><option value="2">Moderado (12–20 kt)</option><option value="3">Forte (22–35 kt)</option></select>
           <label class="ck"><input type="checkbox" id="showWind"> Mostrar vento</label></div>
         <div><p class="lbl">TAS <b id="tasVal">110</b> kt</p><input type="range" id="tas" min="60" max="150" step="5" value="110" aria-label="TAS">
-          <label class="ck"><input type="checkbox" id="mapOn" checked> Mostrar mapa</label></div>
+          <label class="ck"><input type="checkbox" id="mapOn" checked> Mostrar mapa</label>
+          <label class="ck"><input type="checkbox" id="sndOn" checked> Avisos sonoros</label></div>
       </div>
-      <p class="keys">Gire o knob arrastando em círculo ou use os botões − e + (segure para repetir). No computador, também a roda do mouse ou as setas (← → HDG, ↑ ↓ CRS, Shift = 10°). Espaço pausa · N nova missão · C cronômetro (inicia, para, zera) · W/S razão vertical no ILS.</p>
+      <p class="keys">Gire o knob arrastando em círculo ou use os botões − e + (5° por toque, 100 ft/min no VS; segure para repetir). No computador, também a roda do mouse ou as setas (← → HDG, ↑ ↓ CRS, Shift = 10°). Espaço pausa · N nova missão · C cronômetro (inicia, para, zera) · W/S razão vertical no ILS.</p>
     </div>
   </div>
 </div></section>
@@ -424,7 +429,8 @@ function drawDG(cv,s){
 function drawRMI(cv,s){
   const p=prep(cv);if(!p)return;const {x,w}=p,c=w/2,R=w/2-2,r=R*0.84;
   bezel(x,c,R);card(x,c,r,s.hdg);lubber(x,c,r);
-  x.save();x.translate(c,c);x.rotate(rad(s.qdm-s.hdg));x.strokeStyle=C.grn;x.fillStyle=C.grn;x.lineWidth=r*0.04;x.lineCap='round';
+  if(s.lbl){x.fillStyle=s.col;x.font=`600 ${Math.round(r*0.13)}px "Barlow Condensed",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s.lbl,c,c+r*0.38)}
+  x.save();x.translate(c,c);x.rotate(rad(s.qdm-s.hdg));x.strokeStyle=s.col||C.grn;x.fillStyle=s.col||C.grn;x.lineWidth=r*0.04;x.lineCap='round';
   x.beginPath();x.moveTo(0,-r*0.62);x.lineTo(0,r*0.78);x.stroke();
   x.beginPath();x.moveTo(0,-r*0.82);x.lineTo(-r*0.08,-r*0.6);x.lineTo(r*0.08,-r*0.6);x.closePath();x.fill();
   x.lineWidth=r*0.03;x.beginPath();x.moveTo(-r*0.07,r*0.86);x.lineTo(0,r*0.7);x.lineTo(r*0.07,r*0.86);x.stroke();
@@ -455,8 +461,8 @@ const CPL={hold:[['fix1','Bloqueio do fixo'],['turn1','Curva de entrada para o l
   arc:[['join','Entrou no arco no sentido certo (±0,5 NM)'],['trk','Manteve o arco: 80% do tempo em ±0,5 NM'],['end','Chegou à radial final']],
   icpt:[['int','Estabilizou no curso (≤ 2°)'],['trk','2 min de rastreio, 70% em ±2°']]};
 const PH={iloc:'interceptando o localizador',igs:'aguardando a rampa',fin:'na rampa',join:'entrando no arco',arc:'no arco',app:'voando para o fixo',ent:'entrada',in1:'interceptando a aproximação',lap:'volta no padrão',in2:'aproximação final',int:'interceptando',eval:'avaliando o rastreio'};
-function toast(msg,k){const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=msg;const box=$('#toasts');box.append(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),3800)}
-function renderCps(){const M=S.mis;if(!M)return;$('#cps').innerHTML=`<p class="lbl">Avaliação</p><ol>${M.cps.map(c=>`<li><span class="ic ${c.ok==null?'pd':c.ok?'ok':'no'}">${c.ok==null?'•':c.ok?'✓':'✗'}</span><span>${c.l}</span><span>${c.det}</span></li>`).join('')}</ol>`}
+function toast(msg,k){if(S.quiet)return;const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=msg;const box=$('#toasts');box.append(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),3800)}
+function renderCps(){const M=S.mis;if(!M||S.quiet)return;$('#cps').innerHTML=`<p class="lbl">Avaliação</p><ol>${M.cps.map(c=>`<li><span class="ic ${c.ok==null?'pd':c.ok?'ok':'no'}">${c.ok==null?'•':c.ok?'✓':'✗'}</span><span>${c.l}</span><span>${c.det}</span></li>`).join('')}</ol>`}
 function setCp(k,ok,det){const c=S.mis.cps.find(c=>c.k===k);if(!c||c.ok!=null)return;c.ok=ok;c.det=det||'';renderCps()}
 
 function newMission(){
@@ -487,12 +493,13 @@ function newMission(){
     $('#clrSub').textContent=`Você está na radial ${f3(R1)}, ${out?'afastando':'aproximando'}. Antecipe a curva cerca de 0,5 NM antes do arco, mantenha ±0,5 NM (ponteiro de rumo perto da ponta da asa) e termine na radial ${f3(R2)}.`;
   }else{
     S.stn={type:'VOR',id:'TRN'};const Cc=ri(0,71)*5,to=kind==='to';let R0,d0;
-    if(!to){R0=n360(Cc+pick([-1,1])*rnd(25,110));d0=rnd(4,8)}else{R0=n360(Cc+180+pick([-1,1])*rnd(25,80));d0=rnd(9,14)}
+    if(!to){R0=n360(Cc+pick([-1,1])*rnd(25,110));d0=rnd(4,8)}else{R0=n360(Cc+180+pick([-1,1])*rnd(25,60));d0=rnd(10,14)}
     S.x=d0*Math.sin(rad(R0));S.y=d0*Math.cos(rad(R0));S.hdg=S.bug=ri(0,71)*5;
     S.mis={kind:'icpt',to,C:Cc,ph:'int',tEval:0,sum:0,inT:0,max:0,cps:CPL.icpt.map(([k,l])=>({k,l,ok:null,det:''}))};
     $('#clrTxt').textContent=to?`Intercepte o curso ${f3(Cc)}° para o VOR TRN (radial ${f3(Cc+180)}).`:`Intercepte e mantenha a radial ${f3(Cc)} do VOR TRN, afastando.`;
     $('#clrSub').textContent='Ajuste o CRS no knob, escolha o ângulo de interceptação e corrija o vento. A avaliação de 2 minutos começa quando você estabiliza a menos de 2°.';
   }
+  S.mis.st={x:S.x,y:S.y,hdg:S.hdg,alt:S.alt};S.mis.init=JSON.stringify(S.mis);
   S.rg=Math.max(5,Math.hypot(S.x,S.y)*1.2);renderCps();
 }
 function step(dt){
@@ -517,7 +524,7 @@ function turns(M,dh,h0){
 function holdStep(M,dt){
   const dist=Math.hypot(S.x,S.y),R=n360(deg(Math.atan2(S.x,S.y)));
   if(M.np===0&&dist>=0.8)M.hApp=S.hdg;
-  if(!M.arm&&dist>0.9)M.arm=true;
+  if(!M.arm&&dist>1.3)M.arm=true;
   if(M.arm&&dist<0.9){if(dist<M.minD)M.minD=dist;else if(dist>M.minD+0.04){M.arm=false;const md=M.minD;M.minD=1e9;passage(M,md);if(M.done)return}}
   if(M.ph==='in1'||M.ph==='in2'){
     const err=Math.abs(n180(R-M.I-180)),hok=Math.abs(n180(S.hdg-M.I))<40;
@@ -561,7 +568,8 @@ function holdTurn(M,t){
   }
 }
 function entryDone(M,t){
-  const s=M.s,O=n360(M.I+180),L=M.leg1,dO=n180(L.h-O)*s,e=M.exp;
+  // compara o RUMO da perna (proa menos a correção de vento) com o afastamento: com vento forte a proa certa pode ficar a mais de 17° do afastamento
+  const s=M.s,O=n360(M.I+180),L=M.leg1,dO=n180(L.h-wca(L.h)-O)*s,e=M.exp;
   let fl='indefinida';
   if(dO<=-17||(L.dir===-s&&dO<-8)){if(t.dir===s)fl='deslocada'}
   else if(Math.abs(dO)<=35)fl=t.dir===s?'direta':'paralela';
@@ -628,6 +636,8 @@ function icptStep(M,dt){
 }
 function finishMission(fail){
   const M=S.mis;if(M.done)return;M.done=true;S.run=false;M.ph='done';
+  if(S.quiet)return;
+  M.ideal=idealRun(M);
   M.cps.forEach(c=>{if(c.ok==null){c.ok=false;c.det=c.det||'—'}});renderCps();
   const w=S.wSpd?`${f3(S.wDir)}/${S.wSpd}`:'calmo';let g,score,head,sub;
   if(M.kind==='hold'){
@@ -648,8 +658,124 @@ function finishMission(fail){
   DB.sim.unshift({d:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
     task:M.kind==='hold'?`Espera ${S.stn.type} ${f3(M.I)} ${M.right?'dir.':'esq.'}`:M.kind==='ils'?`ILS ${M.rwyS}${M.land?' · pista à vista':' · arremetida'}`:M.kind==='arc'?`Arco ${M.D} DME R${f3(M.R1)}→R${f3(M.R2)}${M.avg!=null?' · '+dc(M.avg)+' NM':''}`:(M.to?'Curso ':'Radial ')+f3(M.C)+(M.to?' TO':' FROM'),w,avg:M.kind==='arc'?null:M.avg??null,pct:score,g});
   DB.sim=DB.sim.slice(0,100);save();
-  $('#result').innerHTML=`<h3>${head}</h3><p>${sub}</p><div class="row"><button class="pri" id="rNew">Nova missão</button><button id="rMap">Ver trajetória</button></div>`;
+  $('#result').innerHTML=`<h3>${head}</h3><p>${sub}</p><p class="tip"><b>Dica:</b> ${tip(M)}</p><p class="leg">No mapa: <i style="color:#3ddc84">━ sua trajetória</i> · <i style="color:#f5c443">╍ rota ideal</i>, com o mesmo vento e o mesmo ponto de partida.</p><div class="row"><button class="pri" id="rNew">Nova missão</button><button id="rMap">Ver trajetória</button></div>`;
   $('#result').hidden=false;$('#rNew').onclick=newMission;$('#rMap').onclick=()=>setMap(true);
+}
+/* ---------- rota ideal ---------- */
+// Piloto ideal: parte do mesmo ponto, com o mesmo vento e a mesma TAS, voa pela mesma física (step)
+// e é avaliado pelos mesmos critérios. Desenha a trajetória tracejada no mapa ao fim da missão.
+// correção de vento (WCA) para manter o rumo trk; negativa = proa à esquerda do rumo
+const wca=trk=>{const wx=S.wSpd*Math.sin(rad(S.wDir+180)),wy=S.wSpd*Math.cos(rad(S.wDir+180)),cr=wx*Math.cos(rad(trk))-wy*Math.sin(rad(trk));return -deg(Math.asin(clamp(cr/S.tas,-0.9,0.9)))};
+// proa para seguir a linha que passa por (px,py) com rumo c, interceptando com até maxI graus
+const lineHdg=(px,py,c,maxI)=>{const xt=(S.x-px)*Math.cos(rad(c))-(S.y-py)*Math.sin(rad(c)),d=n360(c-clamp(xt*80,-maxI,maxI));return n360(d+wca(d))};
+// curva para a proa alvo num sentido (+1 direita, −1 esquerda); true quando chegou
+function apTurn(target,dir){const rem=n360((target-S.hdg)*dir);if(rem<2||rem>358){S.bug=target;return true}S.bug=n360(S.hdg+dir*Math.min(rem,90));return false}
+function apHold(A,M){
+  const O=n360(M.I+180),s=M.s,dist=Math.hypot(S.x,S.y);
+  if(M.np===0){if(dist>0.5){const b=n360(deg(Math.atan2(-S.x,-S.y)));S.bug=n360(b+wca(b))}return}
+  // perna de afastamento ideal: paralela ao curso, deslocada para o lado da espera de modo que a curva de
+  // 180° (1 min) para a aproximação termine sobre o curso já contando a deriva do vento durante a curva
+  const hx=s*Math.cos(rad(M.I)),hy=-s*Math.sin(rad(M.I)),wc=S.wSpd*(Math.sin(rad(S.wDir+180))*hx+Math.cos(rad(S.wDir+180))*hy);
+  const off=2*(S.tas/3600)/rad(3)-wc/60,P=[hx*off,hy*off],outH=()=>lineHdg(P[0],P[1],O,30);
+  if(A.np!==M.np){A.np=M.np;A.k=0;A.t0=S.t;A.tt=A.ta=null;A.trk=false;
+    const e=M.np===1?M.exp.e:'volta';A.e=e;
+    if(e==='paralela')A.plan=[['turn',n360(O+wca(O)),-s],['leg'],['join',-s]];
+    else if(e==='deslocada'){const tg=n360(O-30*s+wca(O-30*s));A.plan=[['turn',tg,Math.sign(n180(tg-S.hdg))||s],['leg'],['join',s]]}
+    else if(e==='direta')A.plan=[['turn',n360(O+wca(O)),s],['abeam'],['leg'],['join',s]]; // direta: curva pelo lado da espera até a proa que mantém o rumo de afastamento
+    else A.plan=[['out',s],['abeam'],['leg'],['join',s]];
+  }
+  if(A.trk)S.bug=outH();
+  const p=A.plan[A.k];if(!p){S.bug=lineHdg(0,0,M.I,45);return}
+  if(p[0]==='turn'){if(apTurn(p[1],p[2])){A.k++;A.tt=S.t}}
+  else if(p[0]==='out'){const d=outH();if(Math.abs(n180(d-S.hdg))<10){A.trk=true;S.bug=d;A.k++;A.tt=S.t}else S.bug=n360(S.hdg+p[1]*Math.min(n360((d-S.hdg)*p[1]),90))}
+  else if(p[0]==='abeam'){const a=S.x*Math.sin(rad(M.I))+S.y*Math.cos(rad(M.I));if(a<=0){A.ta=S.t;A.k++}}
+  else if(p[0]==='leg'){
+    // 1 min: desde o través (ou asas niveladas, o que vier depois); na paralela e na deslocada, desde o bloqueio
+    // ajusta o afastamento para a aproximação durar ~1 min (vento de cauda na aproximação = afastamento mais longo), dentro dos limites da avaliação
+    const wa=S.wSpd*(Math.sin(rad(S.wDir+180))*Math.sin(rad(M.I))+Math.cos(rad(S.wDir+180))*Math.cos(rad(M.I))),rt=(S.tas+wa)/(S.tas-wa),tOut=clamp(60*rt,50,70);
+    const end=A.e==='volta'?(M.abeamT??A.ta)+tOut:A.ta!=null?clamp(A.ta+60*rt,A.tt+48,A.tt+72):clamp(A.tt+60*rt,A.t0+50,A.t0+75);
+    if(S.t>=end){A.k++;A.trk=false}
+  }else if(p[0]==='join'){const d=lineHdg(0,0,M.I,45);if(Math.abs(n180(d-S.hdg))<8){A.k++;S.bug=d}else S.bug=n360(S.hdg+p[1]*Math.min(n360((d-S.hdg)*p[1]),90))}
+}
+function apIls(A,M){
+  S.bug=lineHdg(0,0,M.C,30);
+  const along=-(S.x*Math.sin(rad(M.C))+S.y*Math.cos(rad(M.C))),g=Math.tan(rad(3))*(along*6076+955);
+  if(!A.d&&S.alt-g>30)S.vs=clamp(Math.round((2000-S.alt)*2),-300,300);
+  else{A.d=true;S.vs=Math.round(clamp(-(S.gs*6076/60)*Math.tan(rad(3))+(g-S.alt)*3,-1500,1000))}
+}
+function apArc(A,M){
+  const dist=Math.hypot(S.x,S.y),R=n360(deg(Math.atan2(S.x,S.y))),err=dist-M.D,r=(S.tas/3600)/rad(3);
+  if(!A.on&&Math.abs(err)>r){S.bug=lineHdg(0,0,M.st.hdg,45);return} // antecipa a curva pelo raio de curva padrão
+  A.on=true;const d=n360(R+90*M.s+M.s*clamp(err*60,-45,45));S.bug=n360(d+wca(d));
+}
+// curso para a estação: o ângulo de interceptação (45° a 90°) é escolhido no início para cruzar o curso
+// pelo menos 3 NM antes da estação, e mantido até a barra começar a centralizar
+function apIcpt(A,M){
+  if(!M.to)return lineHdg(0,0,M.C,45);
+  if(A.mi==null){const xt=S.x*Math.cos(rad(M.C))-S.y*Math.sin(rad(M.C)),al=-(S.x*Math.sin(rad(M.C))+S.y*Math.cos(rad(M.C)));
+    A.mi=clamp(deg(Math.atan2(Math.abs(xt),Math.max(0.01,al-3)))+15,45,90)}
+  return lineHdg(0,0,M.C,A.mi);
+}
+function idealRun(M){
+  const keep={...S},st=M.st,I=JSON.parse(M.init),A={};
+  Object.assign(S,{quiet:true,mis:I,x:st.x,y:st.y,hdg:st.hdg,bug:st.hdg,alt:st.alt,vs:0,vsA:0,roll:0,t:0,trail:[],lt:-9,cr:{on:false,t:0},run:true});
+  try{
+    while(!I.done&&S.t<1900){
+      if(I.kind==='hold')apHold(A,I);else if(I.kind==='ils')apIls(A,I);else if(I.kind==='arc')apArc(A,I);else S.bug=apIcpt(A,I);
+      step(0.1);
+    }
+    S.trail.push([S.x,S.y,S.alt]);
+    return {path:S.trail,cps:I.cps.map(c=>({k:c.k,ok:c.ok,det:c.det})),entry:I.exp?I.exp.e:null,flown:I.flown||null};
+  }finally{Object.assign(S,keep);S.quiet=false}
+}
+
+/* ---------- dica do fim do treino ---------- */
+function tip(M){
+  const bad=M.cps.find(c=>!c.ok),k=bad&&bad.k,s=M.s;
+  if(!bad)return S.wSpd<12?'Tudo certo. Agora tente com vento moderado ou forte.':'Excelente, mesmo com vento. Tente agora com o mapa oculto, só pelos instrumentos.';
+  if(M.kind==='hold'){
+    const e=M.exp?M.exp.e:'',O=n360(M.I+180);
+    return ({
+      fix1:'Voe direto ao fixo: ponteiro de rumo no topo, corrija o vento e passe a menos de 0,5 NM antes de iniciar a entrada.',
+      turn1:e==='paralela'?`Na paralela, a primeira curva é para o lado oposto ao da espera (pela ${dirName(-s)}): o afastamento é voado por fora do padrão.`:e==='deslocada'?`Na deslocada, curve pelo caminho mais curto para a proa ${f3(O-30*s)}° (30° do afastamento, para o lado da espera).`:`Na direta, curve logo pelo lado da espera (pela ${dirName(s)}) até a proa de afastamento ${f3(O)}°.`,
+      entry:`Com proa de chegada ${f3(M.h0)}° e curso de aproximação ${f3(M.I)}°, a entrada correta era ${M.exp?[...M.exp.ok].join(' ou '):'—'}. Treine na aba Espera até reconhecer pelo HSI.`,
+      out1:'Na entrada, voe 1 minuto no afastamento: dispare o cronômetro ao nivelar as asas na proa de afastamento.',
+      inb1:`Ao voltar, intercepte o curso de aproximação ${f3(M.I)}° com até 45° e centralize a barra antes do fixo.`,
+      fix2:'Mantenha o curso de aproximação até o fixo, com a barra centralizada, até a bandeira virar.',
+      turnH:`No fixo, curve sempre pelo lado da espera: pela ${dirName(s)} (${orbName(M.right)}).`,
+      out2:'O minuto de afastamento começa no través do fixo (ponteiro a 90° da proa), não no fim da curva.',
+      inb2:'Na aproximação final, ache a proa de correção de vento: se a barra sai sempre para o mesmo lado, corrija 5° para esse lado e mantenha.',
+      fix3:'Termine a volta no curso de aproximação, sem cortar caminho até o fixo.'})[k];
+  }
+  if(M.kind==='ils')return ({
+      loc:'Intercepte o localizador com até 30° e comece a curva quando a barra começar a se mover.',
+      gs:'Mantenha 2.000 ft até o losango da rampa chegar ao centro; só então inicie a descida.',
+      locTrk:'O localizador é cerca de 4 vezes mais sensível que o VOR: corrija com 2° a 5° de proa, não mais.',
+      gsTrk:'Na rampa, use VS ≈ GS × 5 e corrija com ±100 ft/min para manter o losango no centro.',
+      da:'Na DA, só continue se o localizador e a rampa estiverem centralizados; senão, arremeta.'})[k];
+  if(M.kind==='arc')return ({
+      join:'Antecipe a curva cerca de 0,5 NM antes do DME do arco e curve 90° para entrar na tangente.',
+      trk:'No arco, mantenha o ponteiro de rumo perto da ponta da asa: corrija 10° a 20° de proa a cada 0,5 NM de desvio.',
+      end:`Continue no arco até a radial final (${f3(M.R2)}); ajuste o CRS nela para ver quando chegar.`})[k];
+  return ({
+      int:`Com o CRS em ${f3(M.C)}°, intercepte com 30° a 45° e diminua o ângulo quando a barra começar a centralizar.`,
+      trk:'Ache a proa de correção de vento: se a barra sai sempre para o mesmo lado, corrija 5° para esse lado e mantenha.'})[k];
+}
+
+/* ---------- avisos sonoros ---------- */
+const AU={on:(()=>{try{return localStorage.getItem('ifrTrainer.som')!=='0'}catch(_){return true}})(),ctx:null};
+function beep(f,d){if(!AU.on)return;try{const c=AU.ctx||(AU.ctx=new (window.AudioContext||window.webkitAudioContext)());if(c.state==='suspended')c.resume();
+  const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(0.25,c.currentTime+0.01);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+d);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+d+0.02)}catch(_){}}
+function say(t){if(!AU.on||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(_){}}
+function warn(msg,call){toast('⚠ '+msg,'no');beep(880,0.15);setTimeout(()=>beep(880,0.15),220);setTimeout(()=>say(call),450)}
+// destrava o áudio no primeiro toque (exigência do iOS e do Android)
+document.addEventListener('pointerdown',()=>{if(AU.on&&!AU.ctx)beep(1,0.01)},{once:true});
+function callouts(){
+  const M=S.mis;if(!M||M.done||S.quiet||M.kind!=='ils')return;const A=M.co||(M.co={}),n=ilsNav(M);
+  if(M.gsC&&!A.h100&&S.alt<=300){A.h100=true;beep(660,0.12);say('One hundred above')}
+  if(M.gsC&&!A.min&&S.alt<=215){A.min=true;beep(660,0.12);say('Minimums')}
+  if(!M.gsC&&S.alt<1900){if(!A.low){A.low=true;warn('Abaixo de 2.000 ft antes da rampa: nivele','Altitude')}}else if(S.alt>=1950)A.low=false;
+  if(M.gsC&&n.gsOk&&n.gs<-1.3&&S.alt>300){if(!A.gsL){A.gsL=true;warn('Abaixo da rampa: reduza a descida','Glideslope')}}else if(n.gs>-0.8)A.gsL=false;
 }
 function setMap(on){S.map=on;$('#mapOn').checked=on;$('#mapCover').hidden=on}
 
@@ -659,17 +785,20 @@ function ndbSym(x,cx,cy,s,label){
   if(label){x.font='600 14px "Barlow Condensed",sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(label,cx+s*1.3+3,cy-s)}
 }
 const C2=a=>`rgba(255,79,216,${a})`;
-// perfil vertical do ILS na parte de baixo do mapa
-function profile(x,w,h,M){
-  const ph=Math.min(90,h*0.2),y0=h-ph-26,x0=12,x1=w-12,NM=8,AL=2700,ux=Math.sin(rad(M.C)),uy=Math.cos(rad(M.C));
+// perfil vertical do ILS (canvas próprio, visível mesmo com o mapa oculto)
+function profile(M){
+  const p=prep($('#cProf'));if(!p)return;const {x,w,h}=p;
+  x.fillStyle='#0f1922';x.fillRect(0,0,w,h);
+  const y0=22,ph=h-30,x0=12,x1=w-12,NM=8,AL=2700,ux=Math.sin(rad(M.C)),uy=Math.cos(rad(M.C));
   const X=a=>x1-(clamp(a,-0.3,NM)/NM)*(x1-x0-30),Y=al=>y0+ph-(clamp(al,0,AL)/AL)*ph;
-  x.fillStyle='rgba(8,14,20,.82)';x.fillRect(x0-4,y0-16,x1-x0+8,ph+22);
-  x.fillStyle='rgba(207,230,245,.7)';x.font='11px Barlow,sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.fillText('Perfil · rampa 3°',x0,y0-4);
+  x.fillStyle='rgba(207,230,245,.75)';x.font='12px Barlow,sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.fillText('Perfil vertical · rampa 3°',x0,15);
   x.strokeStyle=C2(.8);x.lineWidth=2;x.beginPath();x.moveTo(X(0),Y(50));x.lineTo(X(NM),Y(50+NM*318));x.stroke();
-  x.strokeStyle='rgba(255,255,255,.35)';x.setLineDash([3,4]);x.lineWidth=1;x.beginPath();x.moveTo(X(NM),Y(200));x.lineTo(X(0),Y(200));x.stroke();x.setLineDash([]);
-  x.fillStyle='rgba(255,255,255,.5)';x.textAlign='right';x.fillText('DA 200',x1,Y(200)-3);
-  x.strokeStyle='#5b8cff';x.beginPath();x.moveTo(X(5),y0);x.lineTo(X(5),y0+ph);x.stroke();
-  const al=q=>-(q[0]*ux+q[1]*uy);x.strokeStyle='#3ddc84';x.lineWidth=2;x.beginPath();let st=false;
+  x.strokeStyle='rgba(255,255,255,.4)';x.setLineDash([3,4]);x.lineWidth=1;x.beginPath();x.moveTo(X(NM),Y(2000));x.lineTo(X(0),Y(2000));x.moveTo(X(NM),Y(200));x.lineTo(X(0),Y(200));x.stroke();x.setLineDash([]);
+  x.fillStyle='rgba(255,255,255,.6)';x.textAlign='right';x.fillText('DA 200',x1,Y(200)-3);x.fillText('2.000',x1,Y(2000)-3);
+  x.strokeStyle='#5b8cff';x.beginPath();x.moveTo(X(5),y0);x.lineTo(X(5),y0+ph);x.stroke();x.fillStyle='#8fb0ff';x.textAlign='center';x.fillText('OM',X(5),15);
+  const al=q=>-(q[0]*ux+q[1]*uy);
+  if(M.done&&M.ideal){x.strokeStyle='#f5c443';x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();M.ideal.path.forEach((q,i)=>x[i?'lineTo':'moveTo'](X(al(q)),Y(q[2])));x.stroke();x.setLineDash([])}
+  x.strokeStyle='#3ddc84';x.lineWidth=2;x.beginPath();let st=false;
   for(const q of S.trail){if(q[2]==null)continue;x[st?'lineTo':'moveTo'](X(al(q)),Y(q[2]));st=true}x.lineTo(X(al([S.x,S.y])),Y(S.alt));x.stroke();
   x.fillStyle='#fff';x.beginPath();x.arc(X(al([S.x,S.y])),Y(S.alt),3.5,0,7);x.fill();
   x.fillStyle='#e8e8e8';x.fillRect(X(0),y0+ph-2,x1-X(0),3);
@@ -710,7 +839,7 @@ function drawMap(){
   }
   if(S.trail.length){x.strokeStyle='#3ddc84';x.lineWidth=2;x.beginPath();S.trail.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(q[0],q[1])));x.lineTo(...P(S.x,S.y));x.stroke()}
   if(S.stn.type==='VOR')vor(x,cx,cy,8,S.stn.id);else if(S.stn.type==='NDB')ndbSym(x,cx,cy,8,S.stn.id);
-  if(M&&M.kind==='ils')profile(x,w,h,M);
+  if(M&&M.done&&M.ideal){x.strokeStyle='#f5c443';x.lineWidth=2;x.setLineDash([7,6]);x.beginPath();M.ideal.path.forEach((q,i)=>x[i?'lineTo':'moveTo'](...P(q[0],q[1])));x.stroke();x.setLineDash([])}
   S.mt={k,cx,cy,w,h};const [ax,ay]=P(S.x,S.y);heli(x,clamp(ax,12,w-12),clamp(ay,12,h-12),18,S.hdg,'#ffffff');
   x.fillStyle='#cfe6f5';x.font='600 14px "Barlow Condensed",sans-serif';x.textAlign='left';x.textBaseline='alphabetic';x.fillText('N ↑',12,22);
   if(S.showWind&&S.wSpd){const g=18+S.wSpd*0.6,ox=w-44,oy=40;x.save();x.translate(ox,oy);x.rotate(rad(S.wDir+180));x.strokeStyle=C.cyan;x.lineWidth=2.5;x.beginPath();x.moveTo(0,g/2);x.lineTo(0,-g/2);x.moveTo(-6,-g/2+8);x.lineTo(0,-g/2);x.lineTo(6,-g/2+8);x.stroke();x.restore();x.fillStyle=C.cyan;x.textAlign='center';x.fillText(`${S.wSpd} kt`,ox,oy+g/2+18)}
@@ -793,12 +922,12 @@ function drawAHSI(cv,n,S=window.S0){
   x.textAlign='left';x.fillStyle=S.bp1?C.cyan:'#6b7178';x.fillText(S.bp1?'◇ VOR1':'◇ OFF',m,h-m-l1);x.fillText(S.bp1?(vorOK?S.stn.id:'sem sinal'):'',m,h-m);
   x.textAlign='right';x.fillStyle=S.bp2?'#ffffff':'#6b7178';x.fillText(S.bp2?'◇◇ ADF':'◇◇ OFF',w-m,h-m-l1);x.fillText(S.bp2?(adfOK?S.stn.id:'sem sinal'):'',w-m,h-m);
 }
-function drawSim(){const n=S.mis&&S.mis.kind==='ils'?ilsNav(S.mis):nav(S.x,S.y,S.crs);drawADI($('#cADI'),n);drawAHSI($('#cHSI'),n);if(S.map)drawMap();return n}
+function drawSim(){const ils=S.mis&&S.mis.kind==='ils',n=ils?ilsNav(S.mis):nav(S.x,S.y,S.crs);drawADI($('#cADI'),n);drawAHSI($('#cHSI'),n);if(S.map)drawMap();if(ils)profile(S.mis);return n}
 let lastUI=0;
 function ui(n){
   const ch=[['CRS',f3(S.crs)],['HDG',f3(S.bug)],['WND',S.showWind?(S.wSpd?`${f3(S.wDir)}/${S.wSpd}`:'calmo'):'oculto'],['GS',Math.round(S.gs||S.tas)+' kt'],['Tempo',mmss(S.t)]];
   if(S.stn.type==='VOR'||S.stn.type==='ILS')ch.splice(3,0,['DME',dc(n.dist)+' NM']);
-  const ilsM=S.mis&&S.mis.kind==='ils';$('#vsBar').hidden=!ilsM;
+  const ilsM=S.mis&&S.mis.kind==='ils';$('#vsBar').hidden=!ilsM;$('#profBox').hidden=!ilsM;
   if(ilsM){ch.splice(2,0,['ALT',Math.round(S.alt)+' ft']);const g5=Math.round((S.gs||S.tas)*5/50)*50;$('#vsV').textContent=`${S.vs>0?'+':''}${S.vs} ft/min`;$('#altV').textContent=`${Math.round(S.alt).toLocaleString('pt-BR')} ft`;$('#vsHint').textContent=`GS ${Math.round(S.gs||S.tas)} × 5 ≈ −${g5}`;$('#kVs').setAttribute('aria-valuenow',S.vs)}
   $('#chips').innerHTML=ch.map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('');
   $('#dragHint').hidden=!canDrag();const M=S.mis;$('#status').textContent=!M?'—':M.done?'concluída':PH[M.ph]||'';
@@ -808,12 +937,12 @@ let prev=performance.now(),cur='sim';
 function loop(now){
   const dt=Math.min(0.1,(now-prev)/1000);prev=now;
   if(cur==='sim'){
-    if(S.run&&!S.drag){let t=dt*S.sp;while(t>0){const hh=Math.min(0.05,t);step(hh);t-=hh;if(!S.run)break}}
+    if(S.run&&!S.drag){let t=dt*S.sp;while(t>0){const hh=Math.min(0.05,t);step(hh);t-=hh;if(!S.run)break;callouts()}}
     const n=drawSim();if(now-lastUI>200){ui(n);lastUI=now}
   }
   requestAnimationFrame(loop);
 }
-function knob(el,turn,push){
+function knob(el,turn,push,stp=5){ // stp: unidades por toque nos botões − e +
   const rot=el.querySelector('.rot');let a0=null,acc=0,ang=0,mv=0,tap=0,lt=0;
   const A=e=>{const b=el.getBoundingClientRect();return deg(Math.atan2(e.clientX-b.left-b.width/2,-(e.clientY-b.top-b.height/2)))};
   const spin=d=>{ang+=d;rot.style.transform=`rotate(${ang}deg)`};
@@ -828,11 +957,11 @@ function knob(el,turn,push){
     e.preventDefault();e.stopPropagation();turn(d);spin(d*7.5)});
   const lbl=(el.getAttribute('aria-label')||'').replace(/^Knob de /,''),pm=document.createElement('div');pm.className='pm';
   for(const [sg,tx] of [[-1,'−'],[1,'+']]){const b=document.createElement('button');b.type='button';b.textContent=tx;b.setAttribute('aria-label',(sg<0?'Diminuir ':'Aumentar ')+lbl);
-    let tm=null,t0=0;const fire=()=>{const big=performance.now()-t0>1500;turn(sg*(big?5:1));spin(sg*7.5)};
+    let tm=null,t0=0;const fire=()=>{turn(sg*stp);spin(sg*7.5)};
     const stop=()=>{clearTimeout(tm);tm=null};
     b.addEventListener('pointerdown',e=>{e.preventDefault();t0=performance.now();fire();const rep=()=>{fire();tm=setTimeout(rep,90)};tm=setTimeout(rep,450)});
     for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
-    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();turn(sg);spin(sg*7.5)}});
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();turn(sg*stp);spin(sg*7.5)}});
     pm.append(b)}
   el.after(pm);
   return spin;
@@ -854,7 +983,7 @@ function dragTo(px,py){const t=S.mt;S.x=(px-t.cx)/t.k;S.y=(t.cy-py)/t.k;drawMap(
 function dragStart(px,py){if(!S.map||!nearAc(px,py))return false;if(!canDrag()){toast('Arraste só antes do bloqueio ou do início da avaliação','info');return false}S.drag=true;return true}
 function dragEnd(){if(!S.drag)return;S.drag=false;const M=S.mis,d=Math.hypot(S.x,S.y);
   if(M.kind==='hold'){if(d<1.2){const f=1.2/Math.max(d,1e-3);S.x*=f;S.y*=f}const q=n360(deg(Math.atan2(-S.x,-S.y)));S.hdg=S.bug=Math.round(q);M.minD=1e9;M.arm=true}
-  S.trail=[];S.lt=-9;lastUI=0;toast(`Aeronave reposicionada · ${dc(Math.hypot(S.x,S.y))} NM`,'info')}
+  M.st={x:S.x,y:S.y,hdg:S.hdg,alt:S.alt};S.trail=[];S.lt=-9;lastUI=0;toast(`Aeronave reposicionada · ${dc(Math.hypot(S.x,S.y))} NM`,'info')}
 {const cv=$('#cMap');
   cv.addEventListener('mousedown',e=>{const [px,py]=mapPt(e.clientX,e.clientY);if(dragStart(px,py))e.preventDefault()});
   window.addEventListener('mousemove',e=>{if(S.drag){const [px,py]=mapPt(e.clientX,e.clientY);dragTo(px,py)}});
@@ -864,12 +993,12 @@ function dragEnd(){if(!S.drag)return;S.drag=false;const M=S.mis,d=Math.hypot(S.x
   cv.addEventListener('touchend',dragEnd);cv.addEventListener('touchcancel',dragEnd);
   cv.addEventListener('mousemove',e=>{if(S.drag)return;const [px,py]=mapPt(e.clientX,e.clientY);cv.style.cursor=nearAc(px,py)&&canDrag()?'grab':''});}
 const turnVs=d=>{S.vs=clamp(Math.round(S.vs/50)*50+d*50,-1500,1000);lastUI=0};
-const spinV=knob($('#kVs'),turnVs,()=>{S.vs=0;lastUI=0;toast('VS zerado: voo nivelado','info')});
+const spinV=knob($('#kVs'),turnVs,()=>{S.vs=0;lastUI=0;toast('VS zerado: voo nivelado','info')},2);
 const SPS=[1,2,4,8,16];$('#spR').oninput=e=>{S.sp=SPS[+e.target.value];$('#spV').textContent=S.sp+'×'};
 const togglePause=()=>{if(S.mis&&S.mis.done)return;S.run=!S.run;$('#pause').textContent=S.run?'Pausar':'Continuar'};
 $('#pause').onclick=togglePause;$('#newMis').onclick=newMission;
 const orbVis=()=>{$('#orbSel').hidden=!/hold|rnd/.test($('#misType').value)};$('#misType').addEventListener('change',orbVis);orbVis();
-$('#mapOn').onchange=e=>setMap(e.target.checked);$('#mapShow').onclick=()=>setMap(true);
+$('#mapOn').onchange=e=>setMap(e.target.checked);$('#sndOn').checked=AU.on;$('#sndOn').onchange=e=>{AU.on=e.target.checked;try{localStorage.setItem('ifrTrainer.som',AU.on?'1':'0')}catch(_){};if(AU.on)beep(660,.12)};$('#mapShow').onclick=()=>setMap(true);
 $('#showWind').onchange=e=>{S.showWind=e.target.checked};
 $('#tas').oninput=e=>{S.tas=+e.target.value;$('#tasVal').textContent=S.tas};
 document.addEventListener('keydown',e=>{
@@ -976,7 +1105,7 @@ $('#exInb').oninput=explore;$('#exHdg').oninput=explore;
 $$('#exDir button').forEach(b=>b.onclick=()=>{H.ex.right=b.dataset.d==='r';$$('#exDir button').forEach(z=>z.classList.toggle('on',z===b));explore()});
 
 /* ---------- leitura rápida ---------- */
-const QT={rmiRad:'RMI · radial',rmiQdm:'RMI · proa para a estação',cdiQuad:'CDI · posição',hsiQuad:'HSI · posição'};
+const QT={rmiRad:'RMI · radial',rmiQdm:'RMI · proa para a estação',cdiQuad:'CDI · posição',hsiQuad:'HSI · posição',adfQdm:'ADF · QDM',adfQdr:'ADF · QDR',vorIO:'HSI · inbound ou outbound'};
 const Q={q:null,done:false,run:0};
 const dec=v=>(Math.round(v*10)/10).toString().replace('.',',');
 function opts(correct,cands,fmt){const set=[correct];for(const c of cands){if(set.length>=4)break;if(!set.some(v=>fmt(v)===fmt(c)))set.push(c)}return shuffle(set).map(v=>({v,t:fmt(v),ok:fmt(v)===fmt(correct)}))}
@@ -989,6 +1118,17 @@ function newQ(){
       q.why=`A cauda do ponteiro marca a radial: ${f3(q.R)}. A cabeça (${f3(q.qdm)}) é o QDM, a proa para ir à estação.`}
     else{$('#qText').textContent='Qual proa leva direto ao VOR, sem vento?';q.o=opts(q.qdm,shuffle([q.R,rel,n360(q.qdm+20),n360(q.qdm-20)]),f3);
       q.why=`A cabeça do ponteiro do RMI marca o QDM: ${f3(q.qdm)}. Vire até a cabeça ficar no topo. A cauda (${f3(q.R)}) é a radial.`}
+  }else if(t==='adfQdm'||t==='adfQdr'){
+    q.hdg=ri(0,71)*5;q.qdr=ri(0,71)*5;q.qdm=n360(q.qdr+180);const rel=n360(q.qdm-q.hdg);
+    const tail=`A cabeça do ponteiro do ADF mostra o QDM, ${f3(q.qdm)}° (curso de aproximação para o NDB). A cauda mostra o QDR, ${f3(q.qdr)}° (curso de afastamento do NDB, em que você está agora).`;
+    if(t==='adfQdm'){$('#qText').textContent='Ponteiro do ADF no NDB IA. Qual é o QDM, o curso de aproximação para o NDB?';q.o=opts(q.qdm,shuffle([q.qdr,rel,n360(q.qdm+20),n360(q.qdm-20)]),f3)}
+    else{$('#qText').textContent='Ponteiro do ADF no NDB IA. Qual é o QDR, o curso de afastamento do NDB em que você está?';q.o=opts(q.qdr,shuffle([q.qdm,rel,n360(q.qdr+20),n360(q.qdr-20)]),f3)}
+    q.why=tail;
+  }else if(t==='vorIO'){
+    q.C=ri(0,35)*10;q.hdg=n360(q.C+ri(-3,3)*5);q.to=Math.random()<0.5;const R=n360(q.C+(q.to?180:0)+rnd(-4,4)),n=nav(8*Math.sin(rad(R)),8*Math.cos(rad(R)),q.C);q.dev=n.dev;q.flag=n.flag;
+    $('#qText').textContent=`CRS em ${f3(q.C)}°, proa ${f3(q.hdg)}°. Você está INBOUND (aproximando do VOR) ou OUTBOUND (afastando)?`;
+    q.o=[{v:1,t:'INBOUND',ok:q.to},{v:0,t:'OUTBOUND',ok:!q.to}];
+    q.why=`Com a proa perto do CRS, a bandeira diz o sentido: TO = você vai para o VOR (INBOUND); FROM = você se afasta dele (OUTBOUND). Aqui a bandeira é ${q.flag}.`;
   }else if(t==='cdiQuad'||t==='hsiQuad'){
     q.C=ri(0,35)*10;const big=Math.random()<0.5,mag=big?rnd(12,80):rnd(2,9),toSide=Math.random()<0.5;
     q.R=n360(q.C+(toSide?180:0)+pick([-1,1])*mag);q.hdg=t==='hsiQuad'?n360(q.C+ri(-12,12)*5):0;
@@ -1025,6 +1165,8 @@ function answerQ(i){
 function drawQ(){
   const q=Q.q;if(!q)return;const cv=$('#cQ');
   if(q.t==='rmiRad'||q.t==='rmiQdm')drawRMI(cv,{hdg:q.hdg,qdm:q.qdm});
+  else if(q.t==='adfQdm'||q.t==='adfQdr')drawRMI(cv,{hdg:q.hdg,qdm:q.qdm,col:C.cyan,lbl:'ADF'});
+  else if(q.t==='vorIO')drawHSI(cv,{hdg:q.hdg,bug:q.hdg,obs:q.C,dev:q.dev,flag:q.flag});
   else if(q.t==='cdiQuad')drawCDI(cv,{obs:q.C,dev:q.dev,flag:q.flag});
   else if(q.t==='hsiQuad')drawHSI(cv,{hdg:q.hdg,bug:q.hdg,obs:q.C,dev:q.dev,flag:q.flag});
 }
