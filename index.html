@@ -85,6 +85,9 @@ nav a.on{color:var(--ink);border-color:var(--acc)}
 .kw{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mut);font-size:12px;text-align:center}
 .kw span{max-width:84px;line-height:1.25}
 .kw b{font:600 16px "Barlow Condensed",sans-serif;color:var(--ink)}
+.pm{display:flex;gap:6px}
+.pm button{width:36px;min-height:34px;height:34px;padding:0;font-size:22px;line-height:1;border-radius:9px;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#2a2e33;border-color:#3d4248}
+.pm button:active{background:#3a4047}
 .knob{width:76px;height:76px;border-radius:50%;position:relative;touch-action:none;cursor:grab;background:radial-gradient(circle at 38% 30%,#6c7178,#2c2f33 58%,#151719);box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 0 3px #111316}
 .knob.grab{cursor:grabbing}
 .knob .rot{position:absolute;inset:0;border-radius:50%}
@@ -146,7 +149,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
         <div><p class="lbl">TAS <b id="tasVal">110</b> kt</p><input type="range" id="tas" min="60" max="150" step="5" value="110" aria-label="TAS">
           <label class="ck"><input type="checkbox" id="mapOn" checked> Mostrar mapa</label></div>
       </div>
-      <p class="keys">Arraste em círculo sobre o knob, use a roda do mouse ou as setas (← → HDG, ↑ ↓ CRS, Shift = 10°). Espaço pausa · N nova missão · C cronômetro (inicia, para, zera) · W/S razão vertical no ILS.</p>
+      <p class="keys">Gire o knob arrastando em círculo ou use os botões − e + (segure para repetir). No computador, também a roda do mouse ou as setas (← → HDG, ↑ ↓ CRS, Shift = 10°). Espaço pausa · N nova missão · C cronômetro (inicia, para, zera) · W/S razão vertical no ILS.</p>
     </div>
   </div>
 </div></section>
@@ -177,7 +180,7 @@ th{color:var(--mut);font-weight:500;font-size:14px}
 .aspen.mini{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"kl hsi kr";margin:0 auto}
 .hmap{max-width:380px}
 @media(min-width:860px){.holdgrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
-@media(max-width:640px){.aspen.mini{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hsi hsi" "kl kr";gap:10px}.aspen.mini .kw{flex-direction:row;justify-content:center;gap:10px}.aspen.mini .kw span{display:none}}
+@media(max-width:640px){.aspen.mini{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hsi hsi" "kl kr";gap:10px}.aspen.mini .kw{flex-direction:row;justify-content:center;gap:10px}.aspen.mini .kw span{display:none}.aspen.mini .pm{flex-direction:column-reverse;gap:4px}.aspen.mini .pm button{width:42px;height:30px;min-height:30px}}
 #hHSIs{grid-area:hsi}
 .exrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin-bottom:6px}
 .exrow b{font:600 22px "Barlow Condensed",sans-serif;text-align:right}
@@ -823,6 +826,15 @@ function knob(el,turn,push){
     if(e.key==='ArrowRight'||e.key==='ArrowUp')d=mm;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')d=-mm;
     else if(e.key==='Enter'){push();e.preventDefault();return}else return;
     e.preventDefault();e.stopPropagation();turn(d);spin(d*7.5)});
+  const lbl=(el.getAttribute('aria-label')||'').replace(/^Knob de /,''),pm=document.createElement('div');pm.className='pm';
+  for(const [sg,tx] of [[-1,'−'],[1,'+']]){const b=document.createElement('button');b.type='button';b.textContent=tx;b.setAttribute('aria-label',(sg<0?'Diminuir ':'Aumentar ')+lbl);
+    let tm=null,t0=0;const fire=()=>{const big=performance.now()-t0>1500;turn(sg*(big?5:1));spin(sg*7.5)};
+    const stop=()=>{clearTimeout(tm);tm=null};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();t0=performance.now();fire();const rep=()=>{fire();tm=setTimeout(rep,90)};tm=setTimeout(rep,450)});
+    for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();turn(sg);spin(sg*7.5)}});
+    pm.append(b)}
+  el.after(pm);
   return spin;
 }
 const turnCrs=d=>{S.crs=n360(Math.round(S.crs)+d);lastUI=0},turnHdg=d=>{S.bug=n360(Math.round(S.bug)+d);lastUI=0};
