@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir sem internet.
-const CACHE='ifr-trainer-v13';
-const FILES=['./','index.html','manifest.webmanifest','logo-light.png','symbol-v.png','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const CACHE='ifr-trainer-v14';
+const FILES=['./','index.html','manifest.webmanifest','logo-light.png','symbol-v.png','icon-192.png','icon-512.png','apple-touch-icon.png','cartas/sbsj-ils-t-rwy-16.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
