@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IFR TRAINER - VERTICAL HELICÓPTEROS</title>
-<meta name="claude:search" content="Treinador de voo por instrumentos (IFR) no navegador, em português. Missões com autorização ATC de órbitas de espera em VOR ou NDB e interceptação de radiais, voadas em um painel no estilo glass cockpit com ADI e HSI lado a lado, bearing pointers e knobs giratórios de CRS e HDG, com mapa da trajetória e avaliação por checkpoints. Inclui treino de entradas em espera, quiz de leitura de instrumentos e histórico.">
+<meta name="claude:search" content="Treinador de voo por instrumentos (IFR) no navegador, em português. Missões com autorização ATC de órbitas de espera em VOR ou NDB e interceptação de radiais, voadas em um painel no estilo glass cockpit com ADI e HSI lado a lado, bearing pointers e knobs giratórios de CRS e HDG, com mapa da trajetória e avaliação por checkpoints. Inclui treino de entradas em espera, quiz de leitura de instrumentos, leitura guiada de carta de aproximação IAC do DECEA (SBSJ ILS T RWY 16) e histórico.">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -48,7 +48,7 @@ nav a.on{color:var(--ink);border-color:var(--acc)}
 </style>
 <header class="band"><div class="wrap">
   <div class="brand"><img src="symbol-v.png" alt="Símbolo da Vertical Helicópteros" width="110" height="88"><div><h1>IFR TRAINER - VERTICAL HELICÓPTEROS</h1><p>Navegação por instrumentos · esperas, VOR, NDB e HSI · Por Luiz Ignacio</p></div></div>
-  <nav><a href="#sim">Simulador</a><a href="#espera">Espera</a><a href="#leitura">Leitura rápida</a><a href="#historico">Histórico</a></nav>
+  <nav><a href="#sim">Simulador</a><a href="#espera">Espera</a><a href="#leitura">Leitura rápida</a><a href="#carta">Carta</a><a href="#historico">Histórico</a></nav>
 </div></header>
 
 <main>
@@ -266,6 +266,80 @@ th{color:var(--mut);font-weight:500;font-size:14px}
 </div></section>
 
 <style>
+.cgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.cgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.cview{position:sticky;top:10px}}
+.cview{background:var(--bg);z-index:5}
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:6px}
+.cbar b{font:600 18px "Barlow Condensed",sans-serif}
+.cbar .zm{margin-left:auto;display:flex;gap:6px}
+.cbar .zm button{min-height:36px;padding:0 12px}
+.cbar .zm button.ic2{width:40px;padding:0;font-size:22px;line-height:1}
+.cwrap{position:relative;height:min(78vh,900px);overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#fff;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cwrap.grab{cursor:grabbing}
+.cin{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.cin img{display:block;width:100%;height:auto;pointer-events:none}
+.cin svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.chint{margin:6px 0 0;font-size:13px}
+.cside h2{font-size:clamp(22px,2.6vw,30px);margin:4px 0 8px}
+.csteps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.csteps button{min-height:34px;width:34px;padding:0;border-radius:50%;font-weight:600;font-size:15px}
+.csteps button.on{background:var(--acc);border-color:var(--acc);color:#06210f}
+.csteps button.dn{border-color:var(--acc);color:var(--acc)}
+.ctxt{margin:0 0 12px;padding-left:20px}
+.ctxt li{margin:0 0 6px}
+.ctxt b{color:var(--ink)}
+.cq{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.cq .cqh{font:600 20px/1.2 "Barlow Condensed",sans-serif;margin:0 0 10px}
+#cOpts{display:grid;gap:8px}
+#cOpts>button{min-height:50px;font-size:18px;font-family:"Barlow Condensed",sans-serif;font-weight:600;text-align:left;padding:6px 14px}
+#cOpts>button.ok{background:var(--acc);border-color:var(--acc);color:#06210f}
+#cOpts>button.no{background:#4a1d1d;border-color:var(--bad)}
+.ctap{color:var(--sky);font-weight:600;margin:0}
+#cFb{margin:10px 0 0}
+.cq .fb{background:#1d2125}
+.tune{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;justify-items:center}
+@media(min-width:480px){.tune{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+.tune canvas{width:100%;max-width:300px;aspect-ratio:1;display:block;border-radius:12px;background:#000}
+.tk{display:flex;flex-direction:column;align-items:center;gap:10px}
+.navf{background:#000;border:1px solid #3a3f45;border-radius:10px;padding:6px 14px;text-align:center;min-width:150px}
+.navf b{display:block;font:600 30px/1.05 "Barlow Condensed",sans-serif;color:var(--acc)}
+.navf small{display:block;color:#cfd3d8;font-size:13px;min-height:1.3em;letter-spacing:.04em}
+.tk .kws{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.tk .knob{width:62px;height:62px}
+.cres{font:600 56px/1 "Barlow Condensed",sans-serif;margin:4px 0}
+.crev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media(max-width:640px){
+  .cview{position:sticky;top:0;padding-top:4px;margin-inline:-4px}
+  .cwrap{height:46vh}
+  .cbar b{font-size:16px}.cbar .lbl{display:none}
+  .chint{display:none}
+  .cgrid{gap:10px}
+  .ctxt{font-size:15px}
+  .cq .cqh{font-size:19px}
+}
+</style>
+<section id="v-carta" class="view band" hidden><div class="wrap">
+  <div class="clr"><p class="lbl">Autorização ATC · <span id="cMode">leitura guiada</span></p><h2 id="cClr">—</h2></div>
+  <div class="cgrid">
+    <div class="cview">
+      <div class="cbar"><b>SBSJ · IAC ILS T RWY 16</b><span class="lbl">AIRAC AMDT 2611A1 · 29 OUT 26</span>
+        <div class="zm"><button class="ic2" id="czOut" aria-label="Afastar a carta">−</button><button id="czFit">Carta inteira</button><button class="ic2" id="czIn" aria-label="Aproximar a carta">+</button></div></div>
+      <div class="cwrap" id="cWrap"><div class="cin" id="cIn"><img id="cImg" src="cartas/sbsj-ils-t-rwy-16.png" alt="Carta de aproximação IAC ILS T RWY 16 de São José dos Campos (SBSJ), publicada pelo DECEA" width="1438" height="2166" draggable="false"><svg id="cSvg" viewBox="0 0 633 953" preserveAspectRatio="none" aria-hidden="true"></svg></div></div>
+      <p class="lbl chint">Arraste para mover a carta. Para zoom, use pinça, roda do mouse ou + e −. Carta do DECEA (AISWEB), só para treino: confira sempre a emenda vigente.</p>
+    </div>
+    <div class="side cside">
+      <div class="sub seg" id="cmSeg"><button data-m="g" class="on">Leitura guiada</button><button data-m="p">Prova</button></div>
+      <div class="csteps" id="cSteps"></div>
+      <p class="lbl" id="cLbl">—</p>
+      <h2 id="cTitle">—</h2>
+      <ul class="ctxt" id="cTxt"></ul>
+      <div class="cq" id="cQBox"><p class="cqh" id="cQt">—</p><div id="cOpts"></div><div class="fb" id="cFb"></div></div>
+      <div class="row"><button id="cPrev">Voltar</button><button class="pri" id="cNext">Próxima</button><span class="score" id="cScore"></span></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
 .stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-bottom:20px}
 .stats>div{background:var(--card);border-radius:16px;padding:16px 18px}
 .big{font:600 46px/1 "Barlow Condensed",sans-serif;margin:6px 0 12px}
@@ -305,7 +379,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 
 /* ---------- armazenamento ---------- */
 const KEY='ifrTrainer.v1';
-const blank=()=>({sim:[],hold:{n:0,ok:0,by:{direta:[0,0],paralela:[0,0],deslocada:[0,0]}},quick:{n:0,ok:0,by:{}}});
+const blank=()=>({carta:{n:0,ok:0,by:{g:[0,0],p:[0,0]},seen:[],runs:[],step:0},sim:[],hold:{n:0,ok:0,by:{direta:[0,0],paralela:[0,0],deslocada:[0,0]}},quick:{n:0,ok:0,by:{}}});
 let DB=blank();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.hold)DB=Object.assign(blank(),s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
@@ -1172,6 +1246,271 @@ function drawQ(){
 }
 $('#qNext').onclick=newQ;
 
+/* ---------- carta IAC: leitura guiada ---------- */
+// Áreas da carta em coordenadas da imagem a 110 dpi (633 × 953): [x, y, largura, altura]
+const CW=633,CHh=953;
+const AR={
+  title:[36,44,577,46],proc:[505,64,108,26],elev:[36,73,96,17],amdt:[36,879,168,20],fix:[24,826,16,58],
+  comms:[38,88,573,33],atis:[38,88,42,33],apprio:[80,88,176,33],appsp:[256,88,168,33],twr:[424,88,94,33],gnd:[518,88,93,33],
+  icaf:[38,121,573,29],ilsf:[38,121,72,29],crs:[110,121,95,29],faf:[205,121,62,29],da:[267,121,185,29],na2d:[452,121,159,29],
+  missed:[38,150,573,33],rmk:[38,183,573,25],
+  plan:[38,207,573,425],msa:[452,332,128,116],m80:[548,247,42,36],m60:[356,396,44,32],m55:[432,516,44,32],
+  hiel:[136,216,44,20],sj063:[58,224,76,50],sj043:[94,274,42,40],lones:[268,248,62,48],lhold:[296,262,100,62],ias:[224,283,80,15],
+  leg247:[236,312,58,52],leg157:[168,312,48,50],gemso:[174,348,72,46],esdis:[252,428,62,48],notes:[308,346,112,44],
+  ob3139:[164,256,38,18],ob2788:[216,391,36,18],ob2139:[366,488,42,30],sbr:[398,276,134,58],sbp:[394,424,62,54],
+  ilsbox:[307,538,97,44],mtrack:[388,530,102,102],dagov:[503,476,108,106],units:[118,477,112,46],varm:[92,477,30,56],scale:[228,590,154,42],
+  prof:[38,632,573,110],ta:[49,637,64,21],pgemso:[148,638,58,58],pesdis:[272,638,44,58],gs3:[318,693,32,17],pda:[383,684,26,18],rdh:[518,710,94,38],gray:[172,702,124,42],
+  dist:[40,742,402,24],dgemso:[152,742,46,24],desdis:[276,742,36,24],dthr:[408,742,34,24],
+  altt:[40,764,282,36],rod:[322,764,289,36],
+  mnm:[38,800,573,80],straight:[38,818,573,40],daA:[206,818,324,22],daE:[530,818,81,22],visA:[206,838,324,20],circ:[38,858,573,22]
+};
+const pad=(r,p)=>[r[0]-p,r[1]-p,r[2]+2*p,r[3]+2*p];
+const inR=(r,u,v,p=0)=>u>=r[0]-p&&u<=r[0]+r[2]+p&&v>=r[1]-p&&v<=r[1]+r[3]+p;
+
+// Passos da leitura (ordem do DECEA: de cima para baixo, da esquerda para a direita).
+// Pergunta: k='opt' (a primeira opção é a certa), 'tap' (tocar na carta) ou 'tune' (painel).
+const STEPS=[
+ {t:'Cabeçalho e validade',a:['title','amdt','fix'],f:['title','elev'],x:[
+  '<b>IAC</b> é a carta de aproximação por instrumentos (Instrument Approach Chart).',
+  '<b>ILS T RWY 16</b>: a letra (T, V, Z…) só separa procedimentos do mesmo tipo para a mesma pista. SBSJ também tem o ILS V OR LOC V RWY 16, então confira qual o ATC autorizou.',
+  '<b>AD ELEV 2123\'</b> é a elevação do aeródromo. A cabeceira 16 é mais baixa: 2032\' (no perfil).',
+  'No rodapé, <b>AIRAC AMDT 2611A1 · 29 OUT 26</b> é a emenda. As cartas mudam em ciclos AIRAC de 28 dias: confira no AISWEB se esta é a vigente. <b>CHANGES: FIX</b> diz o que mudou.'],
+  q:[{k:'opt',q:'Qual é a elevação do aeródromo?',o:["2123'","2032'","2232'","3680'"],a:['elev'],e:"AD ELEV 2123'. 2032' é a cabeceira 16 e 2232' é a DA."},
+     {k:'tap',q:'Toque onde você confere se a carta está atualizada.',t:['amdt'],e:'A emenda AIRAC fica no rodapé, à esquerda: AMDT 2611A1, de 29 OUT 26.'}]},
+ {t:'Comunicações',a:['comms'],x:[
+  'Leia da esquerda para a direita: é a ordem em que você usa no voo.',
+  '<b>D-ATIS 127.925</b>: escute antes de chamar o controle (o D indica que também sai por datalink).',
+  '<b>APP RIO</b> e <b>APP SÃO PAULO</b>: frequências do controle de aproximação. O ATC diz qual usar.',
+  '<b>TWR SÃO JOSÉ 118.50</b> na final e <b>GNDC 121.95</b> (solo) depois do pouso.'],
+  q:[{k:'opt',q:'Antes de chamar o controle, o que você escuta primeiro?',o:['D-ATIS 127.925','TWR 118.50','GNDC 121.95','APP 124.15'],a:['atis'],e:'O ATIS dá pista em uso, vento, QNH e informação vigente. Escute antes do primeiro contato.'},
+     {k:'opt',q:'Na final, qual a frequência da torre?',o:['118.50','121.95','127.925','110.30'],a:['twr'],e:'TWR SÃO JOSÉ 118.50. 110.30 é o ILS (navegação), não comunicação.'}]},
+ {t:'ICAF: informações da final',a:['icaf'],x:[
+  'O quadro de informações críticas da aproximação final reúne numa linha o que você precisa na final.',
+  '<b>ILS/DME ISJ 110.30 MHz</b>: sintonize e identifique o Morse: ISJ = ·· / ··· / ·−−−.',
+  '<b>FINAL CRS 157°</b>: curso do localizador. É o valor do CRS no HSI.',
+  '<b>FAF 3680\'</b>: altitude no fixo de aproximação final (ESDIS).',
+  '<b>DA/(OCH): REFER TO MNM</b>: os mínimos estão na tabela do fim. O último quadro é a MDA de uma aproximação sem rampa (2D): aqui é N/A.'],
+  q:[{k:'tune',q:'Prepare o painel: sintonize o ILS e ajuste o CRS no curso final.',a:['ilsf','crs'],e:'NAV 110.30 (ISJ) e CRS 157. Com o ILS certo, o HSI mostra o localizador e o DME 11,7 em GEMSO.'},
+     {k:'opt',q:'Qual a altitude no FAF?',o:["3680'","5100'","3600'","2232'"],a:['faf'],e:"FAF 3680' (ESDIS). 5100' é o IF GEMSO e 3600' é a altitude mínima do trecho entre os dois."}]},
+ {t:'Aproximação perdida',a:['missed','mtrack','dagov'],x:[
+  'Leia antes de começar a aproximação: na DA sem referência visual, você arremete na hora, sem pensar.',
+  '<b>Subir para 6000\', gradiente mínimo 4%. Manter rumo 157 até DAGOV para espera.</b>',
+  'Na vista em planta, a perdida é a linha tracejada. O quadro de <b>DAGOV</b> (MAHF, o fixo da espera da perdida) mostra a espera a 6000\': curso de aproximação 157°, afastamento 337°, <b>curvas pela esquerda</b> (não padrão).',
+  'Gradiente de 4% a 90 kt de velocidade no solo: cerca de 365 ft/min (gradiente × velocidade no solo × 1,01).'],
+  q:[{k:'opt',q:'Na DA, sem ver a pista. O que você faz?',o:["Sobe para 6000', mantém 157 até DAGOV e entra na espera","Curva à direita para 337 e sobe para 6000'","Mantém 3680' e volta para ESDIS","Sobe para 8000' e pede vetores"],a:['missed'],e:'É o texto da APCH Perdida, logo abaixo do ICAF.'},
+     {k:'opt',q:'A espera em DAGOV é com curvas para qual lado?',o:['Esquerda (não padrão)','Direita (padrão)'],a:['dagov'],e:'No quadro de DAGOV, chegando no 157 a órbita fica a leste: curvas pela esquerda.'}]},
+ {t:'MSA: altitude mínima de setor',a:['msa','m80','m60','m55'],x:[
+  '<b>MSA 25 NM · ARP SBSJ</b>: altitude mínima num raio de 25 NM do aeródromo, com pelo menos 1000 ft sobre os obstáculos. Serve para emergência ou fora da rota publicada.',
+  'Os setores se dividem na linha <b>090°/270°</b> (rumos para o ARP).',
+  'Ao norte: <b>6000\'</b> até 15 NM e <b>8000\'</b> de 15 a 25 NM. Ao sul: <b>5500\'</b> até 25 NM.',
+  'Na vista em planta os mesmos valores aparecem em números grandes: 8₀ = 8000\', 6₀ = 6000\' e 5₅ = 5500\'.'],
+  q:[{k:'opt',q:'Você está 20 NM ao norte do aeródromo. Qual a MSA?',o:["8000'","6000'","5500'","7000'"],a:['msa','m80'],e:"Norte, além de 15 NM: 8000'."},
+     {k:'opt',q:'E 10 NM ao sul do aeródromo?',o:["5500'","6000'","8000'","3680'"],a:['msa','m55'],e:"O setor sul é todo 5500'."}]},
+ {t:'Vista em planta: a chegada',a:['plan'],x:[
+  'Rumos <b>magnéticos</b>, altitudes em pés, distâncias em NM. Variação 22° W (2025).',
+  'Fixos de entrada (<b>IAF</b>): <b>SJ063</b> (8000\') e <b>LONES</b> (7000\', IAS máx. 220 kt, com espera). Altitude sublinhada é mínima.',
+  'De SJ063: 157° 3,0 NM até SJ043 (7000\') e 157° 6,0 NM até GEMSO. De LONES: <b>247° 6,0 NM</b> até GEMSO.',
+  '<b>GEMSO</b> é o IF (fixo intermediário), a 5100\'. Dali, 157° até <b>ESDIS</b>, o FAF.',
+  '▲ com número = obstáculo. A seta preta (<b>4941\'</b>) marca a maior elevação da carta. Áreas vermelhas são espaços restritos (SBR) ou proibidos (SBP).',
+  '<b>NOTES: GNSS REQ. RNP 1 ou RNAV 1</b>: os fixos da chegada são RNAV, então é preciso GNSS.'],
+  q:[{k:'tap',q:'Toque no IF (fixo intermediário).',t:['gemso','pgemso'],e:'GEMSO, 5100\', 10 NM da cabeceira.'},
+     {k:'opt',q:'Vindo de LONES, qual o curso e a distância até GEMSO?',o:['247° · 6,0 NM','157° · 6,0 NM','276° · 6,0 NM','247° · 3,0 NM'],a:['leg247'],e:'O trecho LONES → GEMSO é 247°, 6,0 NM. 276° é o curso de aproximação da espera de LONES.'},
+     {k:'tap',q:'Toque na maior elevação da carta.',t:['hiel'],e:"4941', no canto noroeste, marcada com a seta preta."}]},
+ {t:'Perfil',a:['prof'],x:[
+  'É o mesmo caminho visto de lado: <b>GEMSO</b> (IF) a 5100\', <b>ESDIS</b> (FAF) a 3680\' e a cabeceira 16.',
+  'A faixa cinza (<b>3600\'</b>) é a altitude mínima do trecho entre GEMSO e ESDIS.',
+  'Em ESDIS você está na <b>rampa de 3,0°</b> e desce até a <b>DA</b>. A rampa passa a 55\' sobre a cabeceira (ILS RDH), que está a 2032\'.',
+  '<b>TA 8000\'</b>: altitude de transição. Abaixo dela, altímetro em QNH.'],
+  q:[{k:'tap',q:'Toque no fixo onde começa a descida final na rampa (FAF).',t:['pesdis','esdis'],e:"ESDIS, o FAF, a 3680' e 5,0 NM da cabeceira."},
+     {k:'opt',q:'Qual o ângulo da rampa?',o:['3,0°','2,5°','4%','3,5°'],a:['gs3'],e:'(3.0°) no perfil. Os 4% são o gradiente da aproximação perdida.'},
+     {k:'opt',q:'Qual a altitude de transição?',o:["8000'","6000'","5100'","7000'"],a:['ta'],e:"TA 8000', no canto do perfil."}]},
+ {t:'Distâncias e razão de descida',a:['dist','rod','altt'],x:[
+  '<b>TO THR 16 (NM)</b> e <b>TO ISJ (DME)</b> são a mesma posição contada de dois jeitos: GEMSO = 10,0 NM da cabeceira = DME 11,7. ESDIS = 5,0 NM = DME 6,7.',
+  'O DME do ILS não fica na cabeceira: no toque ele ainda marca <b>1,7</b>. No painel, use a linha do DME.',
+  'A tabela de razão de descida aqui é <b>NIL</b>. Regra prática para 3°: razão (ft/min) ≈ velocidade no solo × 5. A 90 kt, cerca de 450 ft/min.',
+  '<b>FAF-MAPT: NA</b>. No ILS não se cronometra: o ponto de arremetida é a DA.'],
+  q:[{k:'opt',q:'O DME marca 6,7 ISJ. Onde você está?',o:["Em ESDIS, o FAF, a 3680'","Em GEMSO, a 5100'","A 6,7 NM da cabeceira","Na DA"],a:['desdis','pesdis'],e:'DME 6,7 = 5,0 NM da cabeceira = ESDIS.'},
+     {k:'opt',q:'Na rampa de 3°, com 90 kt de velocidade no solo, qual a razão de descida aproximada?',o:['≈ 450 ft/min','≈ 250 ft/min','≈ 700 ft/min','≈ 900 ft/min'],a:['rod'],e:'90 × 5 = 450 ft/min (o valor exato para 3° é cerca de 480).'}]},
+ {t:'Mínimos',a:['mnm','rmk'],x:[
+  'Linha <b>STRAIGHT-IN · CAT I</b>: <b>DA 2232\' (200\')</b>. A DA é altitude (QNH). Entre parênteses, a OCH: altura sobre a cabeceira (2232 − 2032 = 200).',
+  'Categorias A a D: 2232\'. Categoria E: 2275\' (243\').',
+  'Visibilidade em metros, na ordem <b>ALS / NO ALS / RVR ALS</b>: 800 com luzes de aproximação, 1200 sem luzes, 700 de RVR com luzes.',
+  '(*) A RMK no topo da carta: RVR de 550 m com diretor de voo, piloto automático ou HUD.',
+  '<b>CIRCLING: NA</b>: circular não é autorizado neste procedimento.',
+  'Helicóptero: use a linha da categoria A, a não ser que a carta traga mínimos próprios (H).'],
+  q:[{k:'opt',q:'Helicóptero, categoria A. Qual a DA?',o:["2232'","2275'","200'","2123'"],a:['daA'],e:"DA 2232' para as categorias A a D."},
+     {k:'opt',q:"O que significa o (200') ao lado da DA?",o:['Altura sobre a cabeceira (OCH)','Altura sobre o aeródromo','Altitude mínima de setor','Visibilidade em metros'],a:['daA'],e:'OCH: 2232 − 2032 (cabeceira) = 200 ft.'},
+     {k:'opt',q:'Sem luzes de aproximação, qual a visibilidade mínima?',o:['1200 m','800 m','700 m','550 m'],a:['visA'],e:'ALS / NO ALS / RVR ALS = 800 / 1200 / 700. Sem luzes, 1200 m.'}]}
+];
+const CLR={g:'APP São Paulo: autorizado aproximação ILS T pista 16 via LONES. Mantenha 7000 pés até LONES.',
+  p:'Prova: responda sem destaques na carta. Leia a carta inteira antes de começar.'};
+const CQ=STEPS.flatMap((s,si)=>s.q.map((q,qi)=>({...q,si,qi})));
+
+// Estado do visor
+const CV={z:1,tx:0,ty:0,base:0,spot:[],hit:[],mark:null};
+const cwr=$('#cWrap'),cin=$('#cIn');
+function cMinZ(){const h=CV.base*CHh/CW;return Math.min(1,cwr.clientHeight/h)}
+function cApply(anim){
+  const w=CV.base*CV.z,h=w*CHh/CW,W=cwr.clientWidth,H=cwr.clientHeight;
+  CV.tx=w<=W?(W-w)/2:clamp(CV.tx,W-w,0);CV.ty=h<=H?(H-h)/2:clamp(CV.ty,H-h,0);
+  cin.style.transition=anim?'transform .35s ease':'none';
+  cin.style.transform=`translate(${CV.tx}px,${CV.ty}px) scale(${CV.z})`;
+}
+function cLayout(){const b=cwr.clientWidth;if(!b)return;if(b!==CV.base){const r=CV.base?b/CV.base:1;CV.tx*=r;CV.ty*=r;CV.base=b;cin.style.width=b+'px'}cApply(false)}
+function cZoom(z,cx,cy){
+  const b=cwr.getBoundingClientRect();cx=cx??b.left+b.width/2;cy=cy??b.top+b.height/2;
+  const px=cx-b.left,py=cy-b.top,z0=CV.z;z=clamp(z,cMinZ(),5);
+  CV.tx=px-(px-CV.tx)*z/z0;CV.ty=py-(py-CV.ty)*z/z0;CV.z=z;cApply(false);
+}
+function cFocus(keys,anim=true){
+  if(!CV.base)return;
+  if(!keys||!keys.length){CV.z=cMinZ();CV.tx=0;CV.ty=0;cApply(anim);return}
+  const rs=keys.map(k=>AR[k]),x0=Math.min(...rs.map(r=>r[0])),y0=Math.min(...rs.map(r=>r[1])),x1=Math.max(...rs.map(r=>r[0]+r[2])),y1=Math.max(...rs.map(r=>r[1]+r[3]));
+  const W=cwr.clientWidth,H=cwr.clientHeight,k=CV.base/CW,m=14;
+  const z=clamp(Math.min(W/((x1-x0+2*m)*k),H/((y1-y0+2*m)*k)),cMinZ(),3);
+  CV.z=z;CV.tx=W/2-(x0+x1)/2*k*z;CV.ty=H/2-(y0+y1)/2*k*z;cApply(anim);
+}
+function cSvg(){
+  const rr=(r,a)=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="4" ${a}/>`;
+  let s='';
+  if(CV.spot.length){
+    s+=`<defs><mask id="cMask"><rect width="${CW}" height="${CHh}" fill="#fff"/>${CV.spot.map(k=>rr(pad(AR[k],3),'fill="#000"')).join('')}</mask></defs>`;
+    s+=`<rect width="${CW}" height="${CHh}" fill="rgba(10,12,14,.55)" mask="url(#cMask)"/>`;
+    s+=CV.spot.map(k=>rr(pad(AR[k],3),'fill="none" stroke="#3ddc84" stroke-width="2.5" vector-effect="non-scaling-stroke"')).join('');
+  }
+  s+=CV.hit.map(k=>rr(pad(AR[k],3),'fill="rgba(61,220,132,.25)" stroke="#1a9c55" stroke-width="3" vector-effect="non-scaling-stroke"')).join('');
+  if(CV.mark){const c=CV.mark.ok?'#1a9c55':'#e0303a';s+=`<circle cx="${CV.mark.u}" cy="${CV.mark.v}" r="7" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="${CV.mark.u}" cy="${CV.mark.v}" r="2" fill="${c}"/>`}
+  $('#cSvg').innerHTML=s;
+}
+// arrastar, pinça e toque
+{
+  const pts=new Map();let pinch=null,moved=0;
+  cwr.addEventListener('pointerdown',e=>{cwr.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cwr.classList.add('grab');cin.style.transition='none';
+    if(pts.size===1)moved=0;else{moved=99;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:CV.z}}});
+  cwr.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(pts.size===1){moved+=Math.abs(dx)+Math.abs(dy);CV.tx+=dx;CV.ty+=dy;cApply(false)}
+    else if(pinch&&pts.size===2){const [a,b]=[...pts.values()];cZoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2)}});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){cwr.classList.remove('grab');if(moved<8&&e.type==='pointerup')cTap(e)}};
+  cwr.addEventListener('pointerup',up);cwr.addEventListener('pointercancel',up);
+  cwr.addEventListener('wheel',e=>{e.preventDefault();cZoom(CV.z*(e.ctrlKey?Math.exp(-e.deltaY*0.01):e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY)},{passive:false});
+  $('#czIn').onclick=()=>cZoom(CV.z*1.3);$('#czOut').onclick=()=>cZoom(CV.z/1.3);$('#czFit').onclick=()=>cFocus(null);
+  new ResizeObserver(()=>{if(cur==='carta')cLayout()}).observe(cwr);
+  $('#cImg').addEventListener('load',()=>{if(cur==='carta'){cLayout();cShowFocus(false)}});
+}
+
+// Estado da leitura
+const CS={m:'g',si:0,qi:0,done:false,pk:-1,ord:[],ok:null,list:[],pi:0,sc:[0,0],res:false,miss:[]};
+const T={m:108,k:0,crs:360};
+function cCur(){return CS.m==='g'?STEPS[CS.si].q[CS.qi]:CS.list[CS.pi]}
+function cShowFocus(anim=true){
+  if(CS.m==='p'||CS.res){CV.spot=[];cFocus(null,anim)}
+  else{const s=STEPS[CS.si];CV.spot=s.a;cFocus(s.f||s.a,anim)}
+  cSvg();
+}
+function cNewQ(){
+  const q=cCur();CS.done=false;CS.pk=-1;CS.ok=null;CV.hit=[];CV.mark=null;
+  if(q&&q.k==='opt'){CS.ord=shuffle(q.o.map((_,i)=>i))}
+  if(q&&q.k==='tune'){T.m=108;T.k=0;T.crs=360}
+}
+function cRecord(ok){
+  CS.done=true;CS.ok=ok;const q=cCur();
+  DB.carta.n++;if(ok)DB.carta.ok++;const b=DB.carta.by[CS.m];b[1]++;if(ok)b[0]++;
+  if(CS.m==='g'){DB.carta.seen[q.si]=Math.max(DB.carta.seen[q.si]||0,q.qi+1)}
+  else{CS.sc[1]++;if(ok)CS.sc[0]++;else CS.miss.push(q.si)}
+  save();
+  CV.hit=q.k==='tap'?q.t:q.a||[];
+  if(CS.m==='p')cFocus(q.k==='tap'?[q.t[0]]:CV.hit);
+  cSvg();cRender();
+}
+function cTap(e){
+  const q=cCur();if(!q||CS.done||CS.res||q.k!=='tap')return;
+  const b=cin.getBoundingClientRect(),u=(e.clientX-b.left)/b.width*CW,v=(e.clientY-b.top)/b.height*CHh;
+  const ok=q.t.some(k=>inR(AR[k],u,v,6));CV.mark={u,v,ok};cRecord(ok);
+}
+const MORSE={'110.30':'ISJ  ·· ··· ·−−−'};
+const tFreq=()=>(T.m+T.k/100).toFixed(2);
+function cTuneDraw(){
+  const f=tFreq(),on=f==='110.30';$('#tFreq').textContent=f;$('#tId').textContent=on?MORSE[f]:'sem identificação';
+  const st={stn:{type:on?'ILS':'none',id:'ISJ'},hdg:157,bug:157,crs:T.crs,bp1:false,bp2:false,cr:null};
+  const n=on?{dist:11.7,dots:0.3,flag:'TO',qdm:157,gsOk:true,gs:-0.3,ils:true}:{dist:0,dots:0,flag:'OFF',qdm:157};
+  drawAHSI($('#cHsi'),n,st);
+  $('#tkM').setAttribute('aria-valuenow',T.m);$('#tkK').setAttribute('aria-valuenow',T.k);$('#tkC').setAttribute('aria-valuenow',T.crs||360);
+}
+function cRender(){
+  const prova=CS.m==='p';$('#cMode').textContent=prova?'prova':'leitura guiada';$('#cClr').textContent=CLR[CS.m];
+  $$('#cmSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===CS.m));
+  $('#cSteps').innerHTML=prova?'':STEPS.map((s,i)=>`<button data-i="${i}" class="${i===CS.si?'on':(DB.carta.seen[i]||0)>=s.q.length?'dn':''}" aria-label="Passo ${i+1}: ${s.t}">${i+1}</button>`).join('');
+  $$('#cSteps button').forEach(b=>b.onclick=()=>cGo(+b.dataset.i,0));
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  if(prova&&CS.res){
+    const p=pct(...CS.sc),g=p>=90?'A':p>=70?'B':'C';
+    $('#cLbl').textContent='Prova concluída';$('#cTitle').textContent=`Nota ${g}`;
+    const rev=[...new Set(CS.miss)].sort((a,b)=>a-b);
+    $('#cTxt').innerHTML=`<li>${CS.sc[0]} de ${CS.sc[1]} acertos (${p}%).</li>`+(rev.length?`<li>Revise na leitura guiada:</li>`:'<li>Leitura completa. Antes de voar de verdade, confira sempre a emenda vigente no AISWEB.</li>');
+    $('#cQBox').hidden=false;$('#cQt').textContent=rev.length?'Passos para revisar':'Muito bem!';
+    $('#cOpts').innerHTML=rev.length?`<div class="crev">${rev.map(i=>`<button data-i="${i}">${i+1}. ${STEPS[i].t}</button>`).join('')}</div>`:`<p class="cres">${p}%</p>`;
+    $$('#cOpts .crev button').forEach(b=>b.onclick=()=>{CS.m='g';cGo(+b.dataset.i,0)});
+    $('#cFb').innerHTML='';$('#cPrev').hidden=true;$('#cNext').textContent='Nova prova';
+    $('#cScore').textContent='';return;
+  }
+  const q=cCur();$('#cPrev').hidden=prova||(CS.si===0&&CS.qi===0);
+  if(prova){$('#cLbl').textContent=`Prova · pergunta ${CS.pi+1} de ${CS.list.length}`;$('#cTitle').textContent=STEPS[q.si].t;$('#cTxt').innerHTML=''}
+  else{const s=STEPS[CS.si];$('#cLbl').textContent=`Passo ${CS.si+1} de ${STEPS.length} · pergunta ${CS.qi+1} de ${s.q.length}`;$('#cTitle').textContent=s.t;$('#cTxt').innerHTML=s.x.map(t=>`<li>${t}</li>`).join('')}
+  $('#cQt').textContent=q.q;const el=$('#cOpts');
+  if(q.k==='opt'){
+    el.innerHTML=CS.ord.map(i=>`<button data-i="${i}" ${CS.done?'disabled':''} class="${CS.done?(i===0?'ok':i===CS.pk?'no':''):''}">${q.o[i]}</button>`).join('');
+    if(!CS.done)$$('#cOpts>button').forEach(b=>b.onclick=()=>{CS.pk=+b.dataset.i;cRecord(CS.pk===0)});
+  }else if(q.k==='tap'){
+    el.innerHTML=`<p class="ctap">${CS.done?'':'☝ Toque na carta. Se precisar, arraste e dê zoom.'}</p>`;
+  }else{
+    el.innerHTML=`<div class="tune"><canvas id="cHsi" aria-label="HSI com o curso selecionado e o localizador"></canvas><div class="tk">
+      <div class="navf"><span class="lbl">NAV 1</span><b id="tFreq">—</b><small id="tId"></small></div>
+      <div class="kws">
+        <div class="kw"><b>MHz</b><div class="knob" id="tkM" tabindex="0" role="slider" aria-label="Knob de MHz do NAV" aria-valuemin="108" aria-valuemax="117"><div class="rot"><i></i></div></div></div>
+        <div class="kw"><b>kHz</b><div class="knob" id="tkK" tabindex="0" role="slider" aria-label="Knob de kHz do NAV" aria-valuemin="0" aria-valuemax="95"><div class="rot"><i></i></div></div></div>
+        <div class="kw"><b>CRS</b><div class="knob" id="tkC" tabindex="0" role="slider" aria-label="Knob de curso (CRS)" aria-valuemin="1" aria-valuemax="360"><div class="rot"><i></i></div></div></div>
+      </div>${CS.done?'':'<button class="pri" id="tChk">Conferir</button>'}</div></div>`;
+    if(!CS.done){
+      knob($('#tkM'),d=>{T.m=108+((T.m-108+Math.sign(d)*Math.min(Math.abs(d),1))%10+10)%10;cTuneDraw()},()=>{},1);
+      knob($('#tkK'),d=>{T.k=((T.k+d*5)%100+100)%100;cTuneDraw()},()=>{},1);
+      knob($('#tkC'),d=>{T.crs=n360(Math.round(T.crs)+d);cTuneDraw()},()=>{},5);
+      $('#tChk').onclick=()=>{const okF=tFreq()==='110.30',okC=Math.round(T.crs)===157;CS.tuneMsg=(okF?'✓ ':'✗ ')+`NAV ${tFreq()}`+' · '+(okC?'✓ ':'✗ ')+`CRS ${f3(T.crs)}`;cRecord(okF&&okC)};
+    }else $$('#cOpts .knob').forEach(k=>k.style.opacity=.5);
+    requestAnimationFrame(cTuneDraw);
+  }
+  $('#cFb').innerHTML=CS.done?`<b style="color:${CS.ok?'var(--acc)':'var(--bad)'}">${CS.ok?'Certo!':'Não foi dessa vez.'}</b> ${q.k==='tune'&&CS.tuneMsg?CS.tuneMsg+'. ':''}${q.e}`:'';
+  const last=prova?CS.pi===CS.list.length-1:CS.si===STEPS.length-1&&CS.qi===STEPS[CS.si].q.length-1;
+  $('#cNext').textContent=!CS.done?'Pular':last?(prova?'Ver nota':'Fazer a prova'):(prova||CS.qi<STEPS[CS.si].q.length-1?'Próxima pergunta':'Próximo passo');
+  $('#cScore').textContent=prova?`${CS.sc[0]}/${CS.sc[1]} acertos`:(DB.carta.n?`${DB.carta.ok}/${DB.carta.n} acertos no total`:'');
+}
+function cGo(si,qi){
+  CS.m='g';CS.res=false;CS.si=clamp(si,0,STEPS.length-1);CS.qi=qi;DB.carta.step=CS.si;save();
+  cNewQ();cShowFocus();cRender();
+}
+function cProva(){
+  CS.m='p';CS.res=false;CS.pi=0;CS.sc=[0,0];CS.miss=[];
+  const by=STEPS.map((_,i)=>shuffle(CQ.filter(q=>q.si===i)));
+  CS.list=shuffle(by.map(a=>a[0]).concat(shuffle(by.flatMap(a=>a.slice(1))).slice(0,1)));
+  cNewQ();cShowFocus();cRender();$('#cQBox').scrollIntoView({block:'nearest'});
+}
+$('#cNext').onclick=()=>{
+  if(CS.m==='p'){
+    if(CS.res){cProva();return}
+    if(!CS.done){cRecord(false);return}
+    if(CS.pi<CS.list.length-1){CS.pi++;cNewQ();cShowFocus();cRender();return}
+    CS.res=true;const p=Math.round(CS.sc[0]/CS.sc[1]*100);DB.carta.runs.unshift({d:new Date().toLocaleDateString('pt-BR'),p,g:p>=90?'A':p>=70?'B':'C'});DB.carta.runs=DB.carta.runs.slice(0,20);save();
+    CV.hit=[];CV.mark=null;cShowFocus();cRender();return;
+  }
+  const s=STEPS[CS.si];
+  if(CS.qi<s.q.length-1){CS.qi++;cNewQ();cShowFocus();cRender()}
+  else if(CS.si<STEPS.length-1)cGo(CS.si+1,0);
+  else cProva();
+};
+$('#cPrev').onclick=()=>{if(CS.qi>0){CS.qi--;cNewQ();cShowFocus();cRender()}else if(CS.si>0)cGo(CS.si-1,STEPS[CS.si-1].q.length-1)};
+$$('#cmSeg button').forEach(b=>b.onclick=()=>{if(b.dataset.m==='p')cProva();else cGo(CS.si,0)});
+function drawCarta(){cLayout();if(CS.m==='p'&&!CS.list.length){cProva();return}cShowFocus(false);cRender()}
+CS.si=clamp(DB.carta.step||0,0,STEPS.length-1);cNewQ();
+
 /* ---------- histórico ---------- */
 function renderHist(){
   const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',bar=(l,a,b)=>`<div class="bar"><span>${l}</span><i><u style="width:${b?a/b*100:0}%"></u></i><span>${b?a+'/'+b:'—'}</span></div>`;
@@ -1179,7 +1518,8 @@ function renderHist(){
   $('#stats').innerHTML=
    `<div><p class="lbl">Simulador · desvio médio</p><p class="big">${avg==null?'—':avg.toFixed(1).replace('.',',')+'°'}</p>${['A','B','C','—'].map(g=>bar('Nota '+g,DB.sim.filter(r=>r.g===g).length,DB.sim.length)).join('')}</div>`+
    `<div><p class="lbl">Entradas na espera · acertos</p><p class="big">${pc(DB.hold.ok,DB.hold.n)}</p>${Object.keys(EN).map(k=>bar(EN[k],...DB.hold.by[k])).join('')}</div>`+
-   `<div><p class="lbl">Leitura rápida · acertos</p><p class="big">${pc(DB.quick.ok,DB.quick.n)}</p>${Object.keys(QT).map(k=>bar(QT[k].split(' · ').pop(),...(DB.quick.by[k]||[0,0]))).join('')}</div>`;
+   `<div><p class="lbl">Leitura rápida · acertos</p><p class="big">${pc(DB.quick.ok,DB.quick.n)}</p>${Object.keys(QT).map(k=>bar(QT[k].split(' · ').pop(),...(DB.quick.by[k]||[0,0]))).join('')}</div>`+
+   `<div><p class="lbl">Carta IAC · acertos</p><p class="big">${pc(DB.carta.ok,DB.carta.n)}</p>${bar('Leitura guiada',...DB.carta.by.g)}${bar('Prova',...DB.carta.by.p)}<p class="lbl" style="margin-top:8px">${DB.carta.runs.length?'Últimas provas: '+DB.carta.runs.slice(0,5).map(r=>`${r.g} (${r.p}%)`).join(' · '):'Nenhuma prova ainda.'}</p></div>`;
   $('#simHist').innerHTML=DB.sim.length?`<div class="scroll"><table class="stack"><thead><tr><th>Quando</th><th>Missão</th><th>Vento</th><th>Desvio médio</th><th>Pontuação</th><th>Nota</th></tr></thead><tbody>${DB.sim.slice(0,20).map(r=>`<tr><td>${r.d}</td><td>${r.task}</td><td>${r.w}</td><td>${r.avg==null?'—':r.avg.toFixed(1).replace('.',',')+'°'}</td><td>${r.pct==null?'—':Math.round(r.pct)+'%'}</td><td>${r.g}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nenhuma tarefa concluída ainda. Complete uma missão no simulador e ela aparece aqui.</p>';
 }
 let armed=false;
@@ -1187,11 +1527,11 @@ $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Toque de
   DB=blank();save();armed=false;$('#reset').textContent='Apagar histórico';renderHist()};
 
 /* ---------- rotas ---------- */
-const views=['sim','espera','leitura','historico'];
+const views=['sim','espera','leitura','carta','historico'];
 function route(){
   let v=location.hash.slice(1);if(!views.includes(v))v='sim';cur=v;
   views.forEach(n=>$('#v-'+n).hidden=n!==v);$$('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
-  if(v==='historico')renderHist();if(v==='espera')drawHold();if(v==='leitura')drawQ();
+  if(v==='historico')renderHist();if(v==='espera')drawHold();if(v==='leitura')drawQ();if(v==='carta')drawCarta();
 }
 window.addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{if(cur==='espera')drawHold();if(cur==='leitura')drawQ()});

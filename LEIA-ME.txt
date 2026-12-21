@@ -18,4 +18,6 @@ No celular de cada aluno:
 Depois de aberto uma vez com internet, o app funciona sem internet.
 
 O histórico de cada aluno fica salvo só no aparelho dele.
-Para atualizar: substitua o index.html e, no sw.js, troque 'ifr-trainer-v13' por 'ifr-trainer-v14'.
+Para atualizar: substitua todos os arquivos (inclusive a pasta cartas) e, no sw.js, troque o nome do cache (ex.: 'ifr-trainer-v14' por 'ifr-trainer-v15').
+
+A aba Carta usa a IAC ILS T RWY 16 de SBSJ (DECEA, AIRAC AMDT 2611A1, 29 OUT 26), na pasta cartas. Quando sair nova emenda, troque a imagem e confira as áreas marcadas.
